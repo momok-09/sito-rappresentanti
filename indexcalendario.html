@@ -3,238 +3,529 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calendario & Organizzazione — Dashboard Istituzionale</title>
+  <meta name="theme-color" content="#0f172a">
+  <title>Calendario — Liceo Golgi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
+      color-scheme: light;
       --primary: #0f172a;
-      --accent: #059669; /* Smeraldo istituzionale */
-      --accent-soft: #ecfdf5;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
       --bg: #f8fafc;
       --card: #ffffff;
       --border: #e2e8f0;
       --text: #1e293b;
       --muted: #64748b;
-      --success: #16a34a;
-      --danger: #d97706; /* Ambra per scadenze importanti */
-      --badge-bg: #f1f5f9;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --radius: 18px;
+      --shadow: 0 8px 28px rgba(15, 23, 42, .055);
     }
 
-    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); overflow-x: hidden; width: 100%; }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: .8rem max(1rem, calc((100% - 1120px) / 2));
+      background: rgba(255,255,255,.94); border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .brand { display: flex; align-items: center; gap: .75rem; min-width: 0; color: var(--primary); font-weight: 800; letter-spacing: -.025em; }
+    .brand-mark { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 13px; color: white; background: var(--primary); font-size: 1.15rem; }
+    .brand-subtitle { display: block; margin-top: .08rem; color: var(--muted); font-size: .68rem; font-weight: 600; letter-spacing: .02em; }
+    .connection { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .73rem; font-weight: 700; white-space: nowrap; }
+    .connection::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+    .connection[data-state="online"]::before { background: #22c55e; }
+    .connection[data-state="loading"]::before { background: #f59e0b; animation: pulse 1.2s infinite; }
+    .connection[data-state="error"]::before { background: #ef4444; }
+    @keyframes pulse { 50% { opacity: .35; } }
 
-    /* Topbar Istituzionale */
-    .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 0.75rem 1.25rem; position: sticky; top: 0; z-index: 90; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
-    .brand { display: flex; align-items: center; gap: 0.75rem; font-weight: 800; font-size: 1rem; color: var(--primary); }
-    .brand-icon { width: 34px; height: 34px; background: var(--accent-soft); color: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; border: 1px solid #a7f3d0; }
-    .status-pill { background: var(--accent-soft); color: var(--accent); border: 1px solid #a7f3d0; padding: 0.4rem 0.8rem; border-radius: 999px; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
-    .status-pill::before { content: ""; width: 7px; height: 7px; background: var(--accent); border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
+    .page { width: min(100% - 2rem, 1020px); margin: 0 auto; padding: 1.5rem 0 3rem; }
+    .intro { margin: .2rem 0 1.35rem; }
+    .eyebrow { margin: 0 0 .45rem; color: var(--accent); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; color: var(--primary); font-size: clamp(1.65rem, 5vw, 2.45rem); line-height: 1.16; letter-spacing: -.045em; }
+    .intro p:last-child { margin: .55rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.6; }
 
-    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+    .notice { display: none; margin: 0 0 1rem; padding: .95rem 1rem; border: 1px solid var(--border); border-radius: 14px; background: white; font-size: .86rem; line-height: 1.55; }
+    .notice.visible { display: block; }
+    .notice.error { border-color: #fecaca; background: #fff7f7; color: #991b1b; }
+    .notice.empty { color: var(--muted); text-align: center; }
+    .notice strong { display: block; margin-bottom: .15rem; color: var(--primary); }
+    .notice.error strong { color: #991b1b; }
+    .retry { margin: .55rem 0 0; padding: .45rem .75rem; border: 1px solid #fecaca; border-radius: 9px; color: #991b1b; background: white; font-weight: 700; cursor: pointer; }
 
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1rem; }
+    .next-card {
+      position: relative; overflow: hidden; margin-bottom: 1.2rem; padding: 1.25rem;
+      border: 0; border-radius: var(--radius); color: white;
+      background: linear-gradient(120deg, #0f172a 0%, #172554 62%, #1d4ed8 150%); box-shadow: var(--shadow);
+    }
+    .next-card::after { content: '✦'; position: absolute; top: -30px; right: 12px; color: rgba(255,255,255,.07); font-size: 11rem; line-height: 1; pointer-events: none; }
+    .next-label { position: relative; z-index: 1; margin: 0 0 .65rem; color: #bfdbfe; font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .next-content { position: relative; z-index: 1; }
+    .next-title { margin: 0; font-size: clamp(1.15rem, 4vw, 1.55rem); line-height: 1.3; letter-spacing: -.025em; }
+    .next-meta { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .7rem; color: #dbeafe; font-size: .8rem; }
+    .next-description { max-width: 680px; margin: .75rem 0 0; color: #dbeafe; font-size: .84rem; line-height: 1.6; }
+    .next-card .badge { margin-bottom: .7rem; border-color: rgba(255,255,255,.22); color: white; background: rgba(255,255,255,.12); }
+    .next-empty { margin: 0; color: #dbeafe; font-size: .9rem; }
 
-    /* KPI Grid in stile e-commerce / dashboard avanzate */
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
-    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.15rem; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
-    .kpi-card span { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin-bottom: 0.35rem; }
-    .kpi-card strong { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
-    .kpi-card.emerald strong { color: var(--accent); }
-    .kpi-card.amber strong { color: var(--danger); }
+    .panel { margin-top: 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .9rem; }
+    .panel-heading h2 { margin: 0; color: var(--primary); font-size: 1.05rem; letter-spacing: -.025em; }
+    .muted-label { color: var(--muted); font-size: .75rem; font-weight: 600; }
+    .filter-row { display: flex; gap: .5rem; overflow-x: auto; padding: .1rem .05rem .45rem; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+    .filter-btn, .nav-btn, .today-btn {
+      min-height: 40px; border: 1px solid var(--border); border-radius: 999px; color: var(--text);
+      background: white; font-size: .78rem; font-weight: 700; cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+    }
+    .filter-btn { flex: 0 0 auto; padding: .5rem .85rem; }
+    .filter-btn:hover, .nav-btn:hover, .today-btn:hover { border-color: #93c5fd; background: var(--accent-soft); }
+    .filter-btn.active { border-color: var(--primary); color: white; background: var(--primary); }
 
-    /* Sezioni Principali */
-    .section-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.01); }
-    .section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem; }
-    .section-head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+    .calendar-panel { padding: .85rem; }
+    .calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: .4rem; margin-bottom: .75rem; }
+    .month-title { margin: 0; color: var(--primary); font-size: 1rem; font-weight: 800; text-align: center; text-transform: capitalize; }
+    .calendar-nav { display: flex; align-items: center; gap: .35rem; }
+    .nav-btn { display: grid; width: 38px; min-height: 38px; padding: 0; place-items: center; border-radius: 11px; font-size: 1rem; }
+    .today-btn { min-height: 38px; padding: 0 .7rem; border-radius: 11px; font-size: .72rem; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; }
+    .weekday { padding: .45rem 0; color: var(--muted); font-size: .62rem; font-weight: 800; text-align: center; text-transform: uppercase; }
+    .day-cell {
+      position: relative; display: flex; min-width: 0; min-height: 49px; flex-direction: column; align-items: center; justify-content: flex-start;
+      gap: .22rem; padding: .4rem .1rem; border: 1px solid transparent; border-radius: 11px; color: var(--text); background: white;
+      font-size: .76rem; cursor: pointer;
+    }
+    .day-cell:hover { border-color: var(--border); background: var(--bg); }
+    .day-cell.outside { color: #a8b2c1; }
+    .day-cell.today { color: var(--accent); background: var(--accent-soft); font-weight: 800; }
+    .day-cell.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .day-dots { display: flex; min-height: 5px; align-items: center; gap: 3px; }
+    .day-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+    .day-count { color: var(--accent); font-size: .55rem; font-weight: 800; line-height: 1; }
+    .calendar-hint { margin: .7rem .1rem 0; color: var(--muted); font-size: .7rem; }
 
-    /* Filtri & Selettori di Vista (stile Shop / SaaS moderno) */
-    .toolbar-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-    .btn-filter { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.45rem 0.85rem; border-radius: 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
-    .btn-filter:hover, .btn-filter.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .agenda-panel { margin-top: 1rem; }
+    .agenda-heading { align-items: flex-start; }
+    .agenda-title-wrap { min-width: 0; }
+    .agenda-heading h2 { margin-bottom: .2rem; }
+    .event-list { display: grid; gap: .75rem; }
+    .event-card { min-width: 0; padding: 1rem; border: 1px solid var(--border); border-radius: 15px; background: white; transition: border-color .15s, transform .15s; }
+    .event-card:hover { border-color: #bfdbfe; transform: translateY(-1px); }
+    .event-topline { display: flex; align-items: flex-start; justify-content: space-between; gap: .7rem; }
+    .event-title { margin: 0; color: var(--primary); font-size: .96rem; line-height: 1.45; overflow-wrap: anywhere; }
+    .badge { display: inline-flex; flex: 0 0 auto; align-items: center; width: fit-content; max-width: 100%; padding: .28rem .58rem; border: 1px solid #bfdbfe; border-radius: 999px; color: #1d4ed8; background: #eff6ff; font-size: .66rem; font-weight: 800; line-height: 1.2; }
+    .event-meta { display: flex; flex-wrap: wrap; gap: .45rem .9rem; margin-top: .65rem; color: var(--muted); font-size: .76rem; }
+    .event-description { margin: .75rem 0 0; color: #475569; font-size: .82rem; line-height: 1.65; overflow-wrap: anywhere; }
+    .event-actions { display: flex; justify-content: flex-start; margin-top: .9rem; }
+    .ics-btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 42px; padding: .62rem .85rem; border: 1px solid var(--border); border-radius: 11px; color: var(--primary); background: white; font-size: .76rem; font-weight: 800; cursor: pointer; }
+    .ics-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .list-empty { padding: 1.5rem 1rem; border: 1px dashed var(--border); border-radius: 14px; color: var(--muted); font-size: .85rem; line-height: 1.55; text-align: center; }
+    .footer-note { margin: 1.25rem 0 0; color: var(--muted); font-size: .7rem; line-height: 1.5; text-align: center; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
-    /* Griglia Calendario Mensile */
-    .cal-header-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; text-align: center; font-weight: 700; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; margin-bottom: 0.5rem; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; }
-    .cal-day { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; min-height: 95px; padding: 0.5rem; display: flex; flex-direction: column; justify-content: space-between; transition: 0.15s; cursor: pointer; }
-    .cal-day:hover { border-color: var(--accent); background: #fff; }
-    .cal-day.today { border-color: var(--accent); background: var(--accent-soft); }
-    .cal-day.other-month { opacity: 0.4; background: transparent; }
-    .day-num { font-size: 0.85rem; font-weight: 800; color: var(--primary); }
-    
-    .event-pill { font-size: 0.68rem; font-weight: 700; padding: 0.15rem 0.4rem; border-radius: 6px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-    .event-pill.studio { background: #d1fae5; color: #065f46; }
-    .event-pill.scuola { background: #e0f2fe; color: #0369a1; }
-    .event-pill.importante { background: #fef3c7; color: #92400e; }
-
-    /* Lista Agenda / Accordion (stile Index Movimenti) */
-    .accordion-list { display: flex; flex-direction: column; gap: 0.75rem; }
-    .event-card { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: all 0.2s ease; background: #fff; }
-    .event-card.studio { border-left: 4px solid var(--accent); }
-    .event-card.scuola { border-left: 4px solid #0284c7; }
-    .event-card.importante { border-left: 4px solid var(--danger); }
-
-    .event-header { width: 100%; padding: 1rem 1.15rem; display: flex; justify-content: space-between; align-items: center; background: transparent; border: none; cursor: pointer; text-align: left; gap: 1rem; }
-    .event-badge { font-size: 0.7rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; }
-    .studio .event-badge { background: #d1fae5; color: #065f46; }
-    .scuola .event-badge { background: #e0f2fe; color: #0369a1; }
-    .importante .event-badge { background: #fef3c7; color: #92400e; }
-
-    .event-title { margin: 0 0 0.15rem; font-size: 0.95rem; font-weight: 700; color: var(--primary); }
-    .event-date { font-size: 0.75rem; color: var(--muted); display: flex; align-items: center; gap: 0.4rem; }
-    
-    .event-body { padding: 1.25rem; border-top: 1px solid rgba(0,0,0,0.06); background: var(--bg); display: none; }
-    .event-body.open { display: block; }
-
-    .btn-action { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--primary); color: #fff; border: none; padding: 0.5rem 0.85rem; border-radius: 10px; font-size: 0.8rem; font-weight: 700; text-decoration: none; margin-top: 0.75rem; transition: 0.15s; cursor: pointer; }
-    .btn-action:hover { opacity: 0.9; }
-
-    @media (max-width: 768px) {
-      .kpi-grid { grid-template-columns: 1fr; }
-      .cal-day { min-height: 75px; padding: 0.3rem; }
-      .event-header { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    @media (min-width: 700px) {
+      .page { padding-top: 2rem; }
+      .panel { padding: 1.25rem; }
+      .calendar-panel { padding: 1.2rem; }
+      .calendar-grid { gap: .4rem; }
+      .day-cell { min-height: 76px; padding: .65rem .35rem; align-items: flex-start; font-size: .85rem; }
+      .day-dots { margin-left: .1rem; }
+      .day-dot { width: 6px; height: 6px; }
+      .day-count { font-size: .62rem; }
+      .event-card { padding: 1.1rem 1.2rem; }
+      .next-card { padding: 1.6rem 1.8rem; }
+    }
+    @media (max-width: 380px) {
+      .page { width: min(100% - 1rem, 1020px); }
+      .topbar { padding-right: .65rem; padding-left: .65rem; }
+      .brand { gap: .5rem; font-size: .86rem; }
+      .brand-mark { width: 35px; height: 35px; flex-basis: 35px; }
+      .connection { font-size: .65rem; }
+      .calendar-grid { gap: .1rem; }
+      .day-cell { min-height: 43px; border-radius: 8px; }
+      .weekday { font-size: .56rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
-
-  <!-- Topbar con Identità Visiva -->
-  <div class="topbar">
+  <header class="topbar">
     <div class="brand">
-      <div class="brand-icon">📅</div>
-      Calendario & Attività · Golgi
+      <div class="brand-mark" aria-hidden="true">G</div>
+      <div>Calendario Golgi<span class="brand-subtitle">Liceo · Attività e appuntamenti</span></div>
     </div>
-    <div class="status-pill">Sincronizzato · Live</div>
-  </div>
+    <div id="connection" class="connection" data-state="loading" role="status" aria-live="polite">Caricamento</div>
+  </header>
 
-  <div class="wrap">
+  <main class="page">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Agenda scolastica</p>
+      <h1 id="page-title">Calendario & attività</h1>
+      <p>Tutti gli appuntamenti del Liceo Golgi, in un unico posto.</p>
+    </section>
 
-    <!-- KPI Superiori -->
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <span>Eventi Questa Settimana</span>
-        <strong>12 Attività</strong>
-      </div>
-      <div class="kpi-card emerald">
-        <span>Ore di Studio Pianificate</span>
-        <strong>24.5 h</strong>
-      </div>
-      <div class="kpi-card amber">
-        <span>Scadenze Imminenti</span>
-        <strong>3 Prioritarie</strong>
-      </div>
-    </div>
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
 
-    <!-- Sezione Vista Calendario / Griglia -->
-    <div class="section-box">
-      <div class="section-head">
-        <h2>Vista Mensile</h2>
-        <div class="toolbar-actions">
-          <button class="btn-filter active" onclick="switchView('grid')">Griglia Mese</button>
-          <button class="btn-filter" onclick="switchView('agenda')">Lista Agenda</button>
+    <section class="next-card" aria-labelledby="next-heading">
+      <p class="next-label" id="next-heading">Il prossimo evento</p>
+      <div id="next-event" class="next-content"><p class="next-empty">Sto caricando gli appuntamenti…</p></div>
+    </section>
+
+    <section class="panel" aria-labelledby="filters-heading">
+      <div class="panel-heading">
+        <h2 id="filters-heading">Filtra per categoria</h2>
+        <span id="event-total" class="muted-label"></span>
+      </div>
+      <div id="filters" class="filter-row" role="group" aria-label="Filtri per categoria"></div>
+    </section>
+
+    <section class="panel calendar-panel" aria-labelledby="calendar-heading">
+      <div class="panel-heading"><h2 id="calendar-heading">Calendario mensile</h2></div>
+      <div class="calendar-toolbar">
+        <div class="calendar-nav">
+          <button id="prev-month" class="nav-btn" type="button" aria-label="Mese precedente">‹</button>
+          <button id="today-button" class="today-btn" type="button">Oggi</button>
+          <button id="next-month" class="nav-btn" type="button" aria-label="Mese successivo">›</button>
         </div>
+        <h3 id="month-title" class="month-title"></h3>
+        <span aria-hidden="true" style="width:76px"></span>
       </div>
+      <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Calendario mensile"></div>
+      <p class="calendar-hint">Seleziona un giorno per vedere solo gli eventi di quella data.</p>
+    </section>
 
-      <!-- Griglia Mese (Campione) -->
-      <div id="calendar-grid-view">
-        <div class="cal-header-grid">
-          <div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div>Dom</div>
+    <section class="panel agenda-panel" aria-labelledby="agenda-heading">
+      <div class="panel-heading agenda-heading">
+        <div class="agenda-title-wrap">
+          <h2 id="agenda-heading">Tutti gli eventi</h2>
+          <span id="list-summary" class="muted-label">In attesa dei dati…</span>
         </div>
-        <div class="cal-grid">
-          <!-- Giorni passati / altri mesi -->
-          <div class="cal-day other-month"><span class="day-num">30</span></div>
-          <div class="cal-day other-month"><span class="day-num">31</span></div>
-          <!-- Giorni attivi -->
-          <div class="cal-day"><span class="day-num">1</span><span class="event-pill scuola">Verifica Mate</span></div>
-          <div class="cal-day"><span class="day-num">2</span></div>
-          <div class="cal-day"><span class="day-num">3</span><span class="event-pill studio">C++ Puntatori</span></div>
-          <div class="cal-day"><span class="day-num">4</span></div>
-          <div class="cal-day"><span class="day-num">5</span></div>
-          
-          <div class="cal-day"><span class="day-num">6</span></div>
-          <div class="cal-day"><span class="day-num">7</span><span class="event-pill importante">Consegna Progetto</span></div>
-          <div class="cal-day"><span class="day-num">8</span></div>
-          <div class="cal-day today">
-            <span class="day-num" style="color:var(--accent);">9 (Oggi)</span>
-            <span class="event-pill studio">Ripasso Filosofia</span>
-          </div>
-          <div class="cal-day"><span class="day-num">10</span></div>
-          <div class="cal-day"><span class="day-num">11</span></div>
-          <div class="cal-day"><span class="day-num">12</span></div>
-        </div>
+        <button id="clear-date" class="today-btn" type="button" hidden>Rimuovi data</button>
       </div>
-
-    </div>
-
-    <!-- Sezione Registro Impegni / Agenda in stile Card -->
-    <div class="section-box">
-      <div class="section-head">
-        <h2>Agenda & Dettaglio Attività</h2>
-        <span style="font-size:0.78rem; font-weight:700; background:var(--bg); border:1px solid var(--border); padding:0.25rem 0.65rem; border-radius:999px; color:var(--muted);">Visualizzazione Unificata</span>
-      </div>
-
-      <div id="accordion-container" class="accordion-list">
-        
-        <!-- Card 1 -->
-        <div class="event-card studio">
-          <button type="button" class="event-header" onclick="toggleCard('body-1', 'icon-1')">
-            <div style="display:flex; align-items:center; gap:0.75rem;">
-              <span class="event-badge">Studio</span>
-              <div>
-                <h3 class="event-title">Approfondimento Strutture Dati C++ (Puntatori e Heap)</h3>
-                <span class="event-date">📅 09 Novembre 2026 · 🕒 15:00 - 17:00</span>
-              </div>
-            </div>
-            <div style="display:flex; align-items:center; gap:1rem;">
-              <svg id="icon-1" style="width:18px; height:18px; color:var(--muted); transform:rotate(180deg); transition:transform 0.2s;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </div>
-          </button>
-          <div id="body-1" class="event-body open">
-            <p style="margin:0 0 1rem; font-size:0.85rem; line-height:1.5;">Sessione di studio mirata sui concetti chiave di programmazione a basso livello: gestione dinamica della memoria, stack vs heap, e puntatori a strutture dati complesse.</p>
-            <button class="btn-action">Segna come completato</button>
-          </div>
-        </div>
-
-        <!-- Card 2 -->
-        <div class="event-card scuola">
-          <button type="button" class="event-header" onclick="toggleCard('body-2', 'icon-2')">
-            <div style="display:flex; align-items:center; gap:0.75rem;">
-              <span class="event-badge">Scuola</span>
-              <div>
-                <h3 class="event-title">Consegna Programma & Slide Rappresentanti</h3>
-                <span class="event-date">📅 11 Novembre 2026 · 🕒 09:30</span>
-              </div>
-            </div>
-            <div style="display:flex; align-items:center; gap:1rem;">
-              <svg id="icon-2" style="width:18px; height:18px; color:var(--muted); transform:rotate(0deg); transition:transform 0.2s;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </div>
-          </button>
-          <div id="body-2" class="event-body">
-            <p style="margin:0 0 1rem; font-size:0.85rem; line-height:1.5;">Ultimare i materiali grafici e le proposte per il programma d'istituto, verificando la formattazione dei componenti visivi.</p>
-            <button class="btn-action">Apri risorse collegate</button>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-  </div>
+      <div id="event-list" class="event-list" aria-live="polite"></div>
+    </section>
+    <p class="footer-note">Gli eventi vengono aggiornati dal calendario ufficiale. Gli orari sono mostrati nel fuso locale del dispositivo.</p>
+  </main>
 
   <script>
-    function toggleCard(bodyId, iconId) {
-      const b = document.getElementById(bodyId);
-      const i = document.getElementById(iconId);
-      const isOpen = b.classList.toggle('open');
-      i.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    // Incolla qui l'URL pubblico della Web App di Google Apps Script (endpoint doGet).
+    const SCRIPT_URL = "";
+
+    const state = {
+      events: [],
+      category: 'Tutte',
+      selectedDate: null,
+      viewDate: startOfMonth(new Date()),
+      loading: false
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const dateFormatter = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const monthFormatter = new Intl.DateTimeFormat('it-IT', { month: 'long', year: 'numeric' });
+    const shortDateFormatter = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    function startOfMonth(date) { return new Date(date.getFullYear(), date.getMonth(), 1); }
+    function toDateKey(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+    // Parsing locale, senza `new Date("YYYY-MM-DD")`: quest'ultimo viene interpretato come UTC
+    // e può spostare il giorno nei fusi orari occidentali.
+    function parseDateKey(value) {
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+      const [year, month, day] = value.split('-').map(Number);
+      const check = new Date(Date.UTC(year, month - 1, day));
+      if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return null;
+      return new Date(year, month - 1, day, 12, 0, 0);
+    }
+    function formatDate(value, formatter = dateFormatter) {
+      const date = parseDateKey(value);
+      return date ? formatter.format(date) : 'Data non disponibile';
+    }
+    function normalizeEvent(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const dateValue = typeof raw.data === 'string' ? raw.data.trim() : '';
+      if (!parseDateKey(dateValue)) return null;
+      return {
+        id: String(raw.id ?? `${dateValue}-${raw.titolo ?? ''}`),
+        data: dateValue,
+        orario: String(raw.orario ?? '').trim(),
+        titolo: String(raw.titolo ?? '').trim() || 'Evento senza titolo',
+        categoria: String(raw.categoria ?? '').trim() || 'Altro',
+        luogo: String(raw.luogo ?? '').trim(),
+        descrizione: String(raw.descrizione ?? '').trim()
+      };
+    }
+    function setConnection(text, status) {
+      const el = $('#connection');
+      el.textContent = text;
+      el.dataset.state = status;
+    }
+    function showNotice(type, title, detail, retry = false) {
+      const notice = $('#notice');
+      notice.className = `notice visible ${type}`;
+      notice.replaceChildren();
+      if (title) {
+        const strong = document.createElement('strong');
+        strong.textContent = title;
+        notice.append(strong);
+      }
+      if (detail) {
+        const text = document.createElement('span');
+        text.textContent = detail;
+        notice.append(text);
+      }
+      if (retry) {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'retry'; button.textContent = 'Riprova';
+        button.addEventListener('click', loadEvents);
+        notice.append(document.createElement('br'), button);
+      }
+    }
+    function clearNotice() { $('#notice').className = 'notice'; $('#notice').replaceChildren(); }
+
+    function filteredEvents() {
+      return state.events.filter((item) => {
+        const categoryMatches = state.category === 'Tutte' || item.categoria === state.category;
+        const dateMatches = !state.selectedDate || item.data === state.selectedDate;
+        return categoryMatches && dateMatches;
+      }).sort((a, b) => a.data.localeCompare(b.data) || a.orario.localeCompare(b.orario) || a.titolo.localeCompare(b.titolo, 'it'));
+    }
+    function eventsInCurrentView() {
+      return state.events.filter((item) => state.category === 'Tutte' || item.categoria === state.category);
+    }
+    function renderFilters() {
+      const root = $('#filters');
+      root.replaceChildren();
+      const categories = ['Tutte', ...new Set(state.events.map((item) => item.categoria).sort((a, b) => a.localeCompare(b, 'it')))].filter(Boolean);
+      categories.forEach((category) => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = `filter-btn${state.category === category ? ' active' : ''}`;
+        button.textContent = category;
+        button.setAttribute('aria-pressed', String(state.category === category));
+        button.addEventListener('click', () => {
+          state.category = category;
+          renderFilters(); renderCalendar(); renderEvents(); renderNextEvent();
+        });
+        root.append(button);
+      });
+      $('#event-total').textContent = `${state.events.length} ${state.events.length === 1 ? 'evento' : 'eventi'}`;
+    }
+    function renderNextEvent() {
+      const root = $('#next-event');
+      root.replaceChildren();
+      const today = toDateKey(new Date());
+      const next = eventsInCurrentView().filter((item) => item.data >= today).sort((a, b) => a.data.localeCompare(b.data) || a.orario.localeCompare(b.orario))[0];
+      if (!next) {
+        const empty = document.createElement('p'); empty.className = 'next-empty';
+        empty.textContent = state.events.length ? 'Non ci sono altri eventi in programma per questo filtro.' : 'Nessun evento in programma al momento.';
+        root.append(empty); return;
+      }
+      const badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = next.categoria;
+      const title = document.createElement('h2'); title.className = 'next-title'; title.textContent = next.titolo;
+      const meta = document.createElement('div'); meta.className = 'next-meta';
+      meta.append(metaItem('📅', formatDate(next.data)), metaItem('🕒', next.orario || 'Orario da definire'));
+      if (next.luogo) meta.append(metaItem('📍', next.luogo));
+      root.append(badge, title, meta);
+      if (next.descrizione) { const description = document.createElement('p'); description.className = 'next-description'; description.textContent = next.descrizione; root.append(description); }
+    }
+    function metaItem(icon, text) {
+      const span = document.createElement('span'); span.textContent = `${icon} ${text}`; return span;
     }
 
-    function switchView(view) {
-      const btns = document.querySelectorAll('.btn-filter');
-      btns.forEach(btn => btn.classList.remove('active'));
-      event.target.classList.add('active');
-      // Qui puoi aggiungere la logica per commutare la visualizzazione tra griglia e liste avanzate
+    function renderCalendar() {
+      const grid = $('#calendar-grid'); grid.replaceChildren();
+      $('#month-title').textContent = monthFormatter.format(state.viewDate);
+      ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'].forEach((label) => {
+        const heading = document.createElement('div'); heading.className = 'weekday'; heading.setAttribute('role', 'columnheader'); heading.textContent = label; grid.append(heading);
+      });
+      const year = state.viewDate.getFullYear(); const month = state.viewDate.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const mondayOffset = (firstDay.getDay() + 6) % 7;
+      const cellCount = Math.ceil((mondayOffset + new Date(year, month + 1, 0).getDate()) / 7) * 7;
+      const visibleEvents = eventsInCurrentView();
+      const counts = new Map();
+      visibleEvents.forEach((item) => counts.set(item.data, (counts.get(item.data) || 0) + 1));
+      for (let index = 0; index < cellCount; index += 1) {
+        const date = new Date(year, month, 1 - mondayOffset + index);
+        const key = toDateKey(date); const count = counts.get(key) || 0;
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'day-cell';
+        if (date.getMonth() !== month) cell.classList.add('outside');
+        if (key === toDateKey(new Date())) cell.classList.add('today');
+        if (key === state.selectedDate) cell.classList.add('selected');
+        cell.setAttribute('role', 'gridcell');
+        cell.setAttribute('aria-label', `${dateFormatter.format(date)}${count ? `, ${count} ${count === 1 ? 'evento' : 'eventi'}` : ''}`);
+        if (state.selectedDate === key) cell.setAttribute('aria-pressed', 'true');
+        const number = document.createElement('span'); number.textContent = String(date.getDate()); cell.append(number);
+        const dots = document.createElement('span'); dots.className = 'day-dots'; dots.setAttribute('aria-hidden', 'true');
+        if (count > 0) {
+          if (count <= 3) for (let dot = 0; dot < count; dot += 1) { const marker = document.createElement('i'); marker.className = 'day-dot'; dots.append(marker); }
+          else { const countLabel = document.createElement('span'); countLabel.className = 'day-count'; countLabel.textContent = `${count}+`; dots.append(countLabel); }
+        }
+        cell.append(dots);
+        cell.addEventListener('click', () => {
+          state.selectedDate = state.selectedDate === key ? null : key;
+          renderCalendar(); renderEvents();
+        });
+        grid.append(cell);
+      }
     }
+    function renderEvents() {
+      const root = $('#event-list'); root.replaceChildren();
+      const items = filteredEvents();
+      const clearButton = $('#clear-date'); clearButton.hidden = !state.selectedDate;
+      $('#list-summary').textContent = state.selectedDate ? formatDate(state.selectedDate) : `${items.length} ${items.length === 1 ? 'appuntamento' : 'appuntamenti'}`;
+      if (!items.length) {
+        const empty = document.createElement('div'); empty.className = 'list-empty';
+        empty.textContent = state.selectedDate ? 'Nessun evento in questa data con i filtri selezionati.' : (state.events.length ? 'Nessun evento corrisponde ai filtri selezionati.' : 'Gli appuntamenti pubblicati appariranno qui.');
+        root.append(empty); return;
+      }
+      items.forEach((item) => {
+        const card = document.createElement('article'); card.className = 'event-card';
+        const topline = document.createElement('div'); topline.className = 'event-topline';
+        const title = document.createElement('h3'); title.className = 'event-title'; title.textContent = item.titolo;
+        const badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = item.categoria;
+        topline.append(title, badge);
+        const meta = document.createElement('div'); meta.className = 'event-meta';
+        meta.append(metaItem('📅', formatDate(item.data)), metaItem('🕒', item.orario || 'Orario da definire'));
+        if (item.luogo) meta.append(metaItem('📍', item.luogo));
+        card.append(topline, meta);
+        if (item.descrizione) { const description = document.createElement('p'); description.className = 'event-description'; description.textContent = item.descrizione; card.append(description); }
+        const actions = document.createElement('div'); actions.className = 'event-actions';
+        const save = document.createElement('button'); save.type = 'button'; save.className = 'ics-btn'; save.textContent = '🔔 Salva sul calendario';
+        save.addEventListener('click', () => downloadIcs(item));
+        actions.append(save); card.append(actions); root.append(card);
+      });
+    }
+
+    // Gli orari semplici e gli intervalli diventano eventi con orario locale flottante
+    // (senza TZID, così il client li interpreta nell'ora locale dell'utente). Se l'orario
+    // manca o non è riconoscibile, si esporta un evento di un'intera giornata e si conserva
+    // il testo originale nella descrizione. Un solo orario riceve durata predefinita di un'ora.
+    function parseTimeRange(value) {
+      const text = String(value || '').trim();
+      if (!text) return null;
+      const match = text.match(/^(\d{1,2}):(\d{2})(?:\s*[-–—]\s*(\d{1,2}):(\d{2}))?$/);
+      if (!match) return null;
+      const startHour = Number(match[1]); const startMinute = Number(match[2]);
+      const endHour = match[3] === undefined ? null : Number(match[3]);
+      const endMinute = match[4] === undefined ? null : Number(match[4]);
+      const valid = (hour, minute) => hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
+      if (!valid(startHour, startMinute) || (endHour !== null && !valid(endHour, endMinute))) return null;
+      let start = startHour * 60 + startMinute;
+      let end = endHour === null ? start + 60 : endHour * 60 + endMinute;
+      if (endHour !== null && end <= start) end += 24 * 60; // intervallo notturno, anche oltre mezzanotte
+      return { start, end };
+    }
+    function compactDate(date) { return date.replaceAll('-', ''); }
+    function compactDateTime(date, minutes) {
+      const dayOffset = Math.floor(minutes / (24 * 60));
+      const minuteOfDay = minutes % (24 * 60);
+      const base = parseDateKey(date);
+      base.setDate(base.getDate() + dayOffset);
+      const hh = String(Math.floor(minuteOfDay / 60)).padStart(2, '0');
+      const mm = String(minuteOfDay % 60).padStart(2, '0');
+      return `${compactDate(toDateKey(base))}T${hh}${mm}00`;
+    }
+    function icsEscape(value) {
+      return String(value || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
+    }
+    function foldIcsLine(line) {
+      // RFC 5545 limita le righe a 75 ottetti; la continuazione inizia con uno spazio.
+      const parts = []; let current = ''; let bytes = 0;
+      for (const character of line) {
+        const size = new TextEncoder().encode(character).length;
+        if (bytes + size > 75) { parts.push(current); current = ` ${character}`; bytes = 1 + size; }
+        else { current += character; bytes += size; }
+      }
+      parts.push(current); return parts.join('\r\n');
+    }
+    function downloadIcs(item) {
+      const parsed = parseTimeRange(item.orario);
+      const now = new Date();
+      const stamp = `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, '0')}${String(now.getUTCDate()).padStart(2, '0')}T${String(now.getUTCHours()).padStart(2, '0')}${String(now.getUTCMinutes()).padStart(2, '0')}${String(now.getUTCSeconds()).padStart(2, '0')}Z`;
+      const safeId = (item.id || `${item.data}-${item.titolo}`).replace(/[^\w.-]/g, '-');
+      const descriptionParts = [item.categoria ? `Categoria: ${item.categoria}` : '', item.orario && !parsed ? `Orario indicato: ${item.orario}` : '', item.descrizione].filter(Boolean);
+      const lines = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Liceo Golgi//Calendario//IT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+        `UID:${icsEscape(safeId)}@calendario-liceogolgi`, `DTSTAMP:${stamp}`
+      ];
+      if (parsed) {
+        lines.push(`DTSTART:${compactDateTime(item.data, parsed.start)}`, `DTEND:${compactDateTime(item.data, parsed.end)}`);
+      } else {
+        const nextDay = parseDateKey(item.data); nextDay.setDate(nextDay.getDate() + 1);
+        lines.push(`DTSTART;VALUE=DATE:${compactDate(item.data)}`, `DTEND;VALUE=DATE:${compactDate(toDateKey(nextDay))}`);
+      }
+      lines.push(`SUMMARY:${icsEscape(item.titolo)}`);
+      if (item.luogo) lines.push(`LOCATION:${icsEscape(item.luogo)}`);
+      if (descriptionParts.length) lines.push(`DESCRIPTION:${icsEscape(descriptionParts.join('\n'))}`);
+      lines.push('END:VEVENT', 'END:VCALENDAR');
+      const contents = `${lines.map(foldIcsLine).join('\r\n')}\r\n`;
+      const blob = new Blob(['\uFEFF', contents], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a'); link.href = url;
+      link.download = `${safeId || 'evento'}.ics`; link.style.display = 'none';
+      document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function loadEvents() {
+      if (!SCRIPT_URL.trim()) {
+        setConnection('URL da configurare', 'error');
+        showNotice('error', 'Calendario non configurato', 'Inserisci l’URL della Web App Apps Script nella costante SCRIPT_URL per caricare gli eventi.', false);
+        $('#next-event').replaceChildren(Object.assign(document.createElement('p'), { className: 'next-empty', textContent: 'Configura il collegamento al calendario per visualizzare il prossimo evento.' }));
+        $('#list-summary').textContent = 'Configurazione richiesta';
+        $('#event-list').innerHTML = '<div class="list-empty">Il calendario sarà disponibile dopo aver configurato l’URL Apps Script.</div>';
+        return;
+      }
+      state.loading = true; setConnection('Aggiornamento…', 'loading'); clearNotice();
+      $('#list-summary').textContent = 'Caricamento degli eventi…';
+      try {
+        const response = await fetch(SCRIPT_URL, { method: 'GET', cache: 'no-store' });
+        if (!response.ok) throw new Error(`Risposta HTTP ${response.status}`);
+        const payload = await response.json();
+        if (!payload || payload.status !== 'success' || !Array.isArray(payload.events)) throw new Error('Formato dati non valido: attesi status "success" ed events[]');
+        const invalidCount = payload.events.length;
+        state.events = payload.events.map(normalizeEvent).filter(Boolean);
+        state.events.sort((a, b) => a.data.localeCompare(b.data) || a.orario.localeCompare(b.orario) || a.titolo.localeCompare(b.titolo, 'it'));
+        renderFilters(); renderCalendar(); renderEvents(); renderNextEvent();
+        setConnection('Aggiornato', 'online');
+        if (invalidCount > state.events.length) showNotice('error', 'Alcuni eventi non sono stati mostrati', `${invalidCount - state.events.length} record avevano una data mancante o non valida (formato richiesto: YYYY-MM-DD).`);
+        else if (!state.events.length) showNotice('empty', 'Nessun evento pubblicato', 'Quando saranno disponibili nuovi appuntamenti, li troverai qui.');
+      } catch (error) {
+        console.error('Errore caricamento calendario:', error);
+        setConnection('Connessione non riuscita', 'error');
+        showNotice('error', 'Non riesco a caricare il calendario', 'Controlla l’URL Apps Script e che la Web App sia pubblicata con accesso consentito. Verifica anche CORS e il formato JSON restituito da doGet.', true);
+        $('#list-summary').textContent = 'Errore di caricamento';
+        $('#event-list').replaceChildren();
+        const empty = document.createElement('div'); empty.className = 'list-empty'; empty.textContent = 'Riprova tra qualche istante.'; $('#event-list').append(empty);
+        $('#next-event').replaceChildren(Object.assign(document.createElement('p'), { className: 'next-empty', textContent: 'Il prossimo evento apparirà quando il calendario sarà raggiungibile.' }));
+      } finally { state.loading = false; }
+    }
+
+    $('#prev-month').addEventListener('click', () => { state.viewDate = new Date(state.viewDate.getFullYear(), state.viewDate.getMonth() - 1, 1); renderCalendar(); });
+    $('#next-month').addEventListener('click', () => { state.viewDate = new Date(state.viewDate.getFullYear(), state.viewDate.getMonth() + 1, 1); renderCalendar(); });
+    $('#today-button').addEventListener('click', () => { state.viewDate = startOfMonth(new Date()); state.selectedDate = null; renderCalendar(); renderEvents(); });
+    $('#clear-date').addEventListener('click', () => { state.selectedDate = null; renderCalendar(); renderEvents(); });
+
+    renderCalendar();
+    loadEvents();
   </script>
 </body>
 </html>
