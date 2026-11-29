@@ -3,633 +3,690 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0f172a">
-  <title>Calendario & Attività — Liceo Golgi</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Calendario & Attività — Rappresentanti d'Istituto Golgi</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #0f172a;
-      --accent: #059669;
-      --accent-soft: #ecfdf5;
+      --accent: #3b82f6;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --lavanda: #7c3aed;
+      --pesca: #e11d48;
       --bg: #f8fafc;
       --card: #ffffff;
       --border: #e2e8f0;
       --text: #1e293b;
       --muted: #64748b;
-      --success: #16a34a;
-      --danger: #d97706;
-      --istituzionale: #0284c7;
-      --iniziativa: #059669;
-      --attivita: #d97706;
     }
+
     * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
-    html, body { margin: 0; min-width: 320px; width: 100%; background: var(--bg); color: var(--text); overflow-x: hidden; }
-    button { font: inherit; }
-    button:focus-visible, a:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
-    [hidden] { display: none !important; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); overflow-x: hidden; width: 100%; }
 
-    /* Topbar coerente con indexmovimenti.html */
-    .topbar { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .65rem 1rem; background: var(--card); border-bottom: 1px solid var(--border); }
-    .brand { display: flex; align-items: center; gap: .6rem; color: var(--primary); font-size: 1rem; font-weight: 800; }
-    .logo { width: 36px; height: 36px; flex: 0 0 36px; }
-    .brand small { display: block; margin-top: .05rem; color: var(--muted); font-size: .64rem; font-weight: 600; }
-    .status-pill { display: inline-flex; align-items: center; gap: .35rem; padding: .38rem .7rem; border: 1px solid #a7f3d0; border-radius: 999px; color: var(--accent); background: var(--accent-soft); font-size: .7rem; font-weight: 700; white-space: nowrap; }
-    .status-pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
-    .status-pill[data-state="online"]::before { background: var(--success); }
-    .status-pill[data-state="loading"]::before { background: #f59e0b; animation: pulse 1.2s infinite; }
-    .status-pill[data-state="error"] { border-color: #fecaca; color: #991b1b; background: #fee2e2; }
-    .status-pill[data-state="error"]::before { background: #dc2626; }
-    @keyframes pulse { 50% { opacity: .35; } }
+    .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 0.75rem 1.25rem; position: sticky; top: 0; z-index: 90; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1rem; color: var(--primary); }
+    .logo { height: 34px; width: auto; flex-shrink: 0; }
+    .status-pill { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); padding: 0.4rem 0.85rem; border-radius: 999px; font-weight: 700; font-size: 0.78rem; display: inline-block; white-space: nowrap; }
 
-    .wrap { max-width: 1120px; margin: 0 auto; padding: .9rem 1rem 2rem; }
-    .next-card { display: flex; align-items: center; gap: .7rem; min-height: 56px; margin-bottom: .85rem; padding: .6rem .85rem; border: 1px solid #bfdbfe; border-left: 4px solid #0284c7; border-radius: 14px; background: linear-gradient(100deg, #eff6ff, #fff 75%); }
-    .next-icon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 10px; color: #0369a1; background: #e0f2fe; }
-    .next-label { margin: 0 0 .12rem; color: var(--muted); font-size: .62rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
-    .next-content { min-width: 0; }
-    .next-title { display: inline; margin: 0; color: var(--primary); font-size: .84rem; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
-    .next-meta { display: inline-flex; flex-wrap: wrap; gap: .2rem .7rem; margin-left: .5rem; color: var(--muted); font-size: .69rem; }
-    .next-empty { margin: 0; color: var(--muted); font-size: .76rem; }
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 1.25rem 1rem 2.5rem; }
 
-    .section-box { margin-bottom: .85rem; padding: 1rem; border: 1px solid var(--border); border-radius: 16px; background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.02); }
-    .calendar-head { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .6rem; margin-bottom: .8rem; }
-    .calendar-title { margin: 0; color: var(--primary); font-size: 1rem; font-weight: 800; }
-    .view-controls { display: flex; flex-wrap: wrap; gap: .3rem; }
-    .view-btn, .nav-btn, .today-btn, .filter-btn, .status-btn { min-height: 34px; border: 1px solid var(--border); color: var(--text); background: #fff; font-size: .7rem; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
-    .view-btn { padding: .35rem .58rem; border-radius: 9px; }
-    .view-btn.active, .filter-btn.active, .status-btn.active { border-color: var(--primary); color: #fff; background: var(--primary); }
-    .view-btn:hover, .nav-btn:hover, .today-btn:hover, .filter-btn:hover, .status-btn:hover { border-color: var(--muted); }
-    .period-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .7rem; }
-    .period-nav { display: flex; align-items: center; gap: .3rem; }
-    .nav-btn { display: grid; width: 34px; min-height: 34px; padding: 0; place-items: center; border-radius: 9px; font-size: 1.12rem; }
-    .today-btn { padding: .35rem .6rem; border-radius: 9px; }
-    .period-title { margin: 0; color: var(--primary); font-size: .9rem; font-weight: 800; text-align: right; text-transform: capitalize; }
+    .pwa-banner { display: none; background: var(--primary); color: #fff; padding: 0.85rem 1rem; border-radius: 14px; margin-bottom: 1.25rem; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .pwa-banner.show { display: flex; }
+    .pwa-info { font-size: 0.8rem; line-height: 1.35; }
+    .pwa-info strong { display: block; font-size: 0.88rem; color: #93c5fd; margin-bottom: 0.1rem; }
+    .pwa-actions { display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
+    .btn-install { background: var(--accent); color: #fff; border: none; padding: 0.45rem 0.8rem; border-radius: 9px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .btn-close-pwa { background: transparent; border: none; color: #94a3b8; font-size: 1.1rem; cursor: pointer; padding: 0.2rem 0.4rem; }
 
-    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; }
-    .weekday { padding: .25rem 0 .4rem; color: var(--muted); font-size: .62rem; font-weight: 800; text-align: center; text-transform: uppercase; }
-    .day-cell { display: flex; min-width: 0; min-height: 78px; flex-direction: column; align-items: stretch; gap: .25rem; padding: .38rem; border: 1px solid var(--border); border-radius: 11px; color: var(--text); background: #fff; text-align: left; cursor: pointer; transition: .15s ease; }
-    .day-cell:hover { transform: translateY(-1px); border-color: var(--accent); background: #fff; box-shadow: 0 3px 10px rgba(15,23,42,.06); }
-    .day-cell.outside { color: #94a3b8; background: #f8fafc; }
-    .day-cell.today { border-color: var(--accent); background: var(--accent-soft); }
-    .day-cell.selected { box-shadow: inset 0 0 0 1px var(--accent); }
-    .day-number { align-self: flex-start; font-size: .78rem; font-weight: 800; }
-    .day-cell.today .day-number { display: grid; width: 23px; height: 23px; place-items: center; border-radius: 50%; color: #fff; background: var(--accent); }
-    .event-pills { display: grid; gap: 2px; min-width: 0; }
-    .event-pill { display: block; overflow: hidden; padding: .14rem .28rem; border-radius: 5px; font-size: .58rem; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
-    .event-pill.istituzionale { color: #075985; background: #e0f2fe; }
-    .event-pill.iniziativa { color: #065f46; background: #d1fae5; }
-    .event-pill.attivita { color: #92400e; background: #fef3c7; }
-    .more-events { color: var(--muted); font-size: .55rem; font-weight: 700; }
-    .year-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
-    .mini-month { padding: .6rem; border: 1px solid var(--border); border-radius: 12px; color: inherit; background: #fff; text-align: left; cursor: pointer; transition: .15s ease; }
-    .mini-month:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .mini-title { margin: 0 0 .4rem; color: var(--primary); font-size: .73rem; font-weight: 800; text-transform: capitalize; }
-    .mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; color: var(--muted); font-size: .54rem; text-align: center; }
-    .mini-day { padding: .11rem 0; border-radius: 4px; }
-    .mini-day.has-event { color: var(--accent); background: var(--accent-soft); font-weight: 800; }
+    /* KPI Superiori Pastello */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.35rem; }
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem 1.2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+    .kpi-card span { display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin-bottom: 0.3rem; }
+    .kpi-card strong { font-size: 1.3rem; font-weight: 800; color: var(--primary); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-card.sky strong { color: #2563eb; }
+    .kpi-card.lavender strong { color: #7c3aed; }
+    .kpi-card.rose strong { color: #e11d48; }
+    /* Griglia Affiancata: Calendario GRANDE a sinistra (1.6fr), Card a destra (1fr) */
+    .board-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 1.25rem; align-items: start; }
 
-    .week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; }
-    .week-day { min-width: 0; min-height: 102px; padding: .45rem .3rem; border: 1px solid var(--border); border-radius: 11px; color: var(--text); background: #fff; text-align: left; cursor: pointer; }
-    .week-day:hover, .week-day.selected { border-color: var(--accent); background: var(--accent-soft); }
-    .week-day.today { box-shadow: inset 0 0 0 1px var(--accent); }
-    .week-day-label { display: block; color: var(--muted); font-size: .57rem; font-weight: 800; text-transform: uppercase; }
-    .week-day-number { display: block; margin: .12rem 0 .35rem; color: var(--primary); font-size: .9rem; font-weight: 800; }
-    .week-pills { display: grid; gap: 3px; }
-    .week-pill { overflow: hidden; padding: .16rem .22rem; border-left: 2px solid var(--accent); border-radius: 4px; color: var(--text); background: white; font-size: .53rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
-    .week-pill.istituzionale { border-left-color: #0284c7; }
-    .week-pill.attivita { border-left-color: #d97706; }
-    .day-timeline { display: grid; gap: .55rem; }
-    .timeline-item { display: grid; grid-template-columns: 76px 1fr; gap: .65rem; align-items: stretch; }
-    .timeline-time { padding-top: .75rem; color: var(--muted); font-size: .68rem; font-weight: 800; text-align: right; }
-    .timeline-card { padding: .72rem .85rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 11px; background: #fff; }
-    .timeline-card.istituzionale { border-left-color: #0284c7; }
-    .timeline-card.attivita { border-left-color: #d97706; }
-    .timeline-title { margin: 0; color: var(--primary); font-size: .8rem; font-weight: 800; }
-    .timeline-meta { margin-top: .2rem; color: var(--muted); font-size: .67rem; }
+    .section-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+    .section-head h2 { margin: 0; font-size: 1.12rem; font-weight: 800; color: var(--primary); }
 
-    .agenda-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: .95rem 0 .5rem; }
-    .agenda-head h2 { margin: 0; color: var(--primary); font-size: 1rem; font-weight: 800; }
-    .agenda-count { color: var(--muted); font-size: .68rem; font-weight: 700; }
-    .agenda-toolbar { display: flex; justify-content: space-between; align-items: center; gap: .45rem; margin-bottom: .65rem; padding: .4rem; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
-    .filter-row, .status-row { display: flex; min-width: 0; gap: .28rem; overflow-x: auto; scrollbar-width: none; }
-    .filter-row::-webkit-scrollbar, .status-row::-webkit-scrollbar { display: none; }
-    .filter-btn, .status-btn { flex: 0 0 auto; min-height: 31px; padding: .27rem .52rem; border-radius: 8px; font-size: .64rem; }
-    .event-list { display: flex; flex-direction: column; gap: .65rem; }
-    .event-card { overflow: hidden; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 14px; background: #fff; transition: all .2s ease; }
-    .event-card.istituzionale { border-left-color: #0284c7; background: #f0f9ff; }
-    .event-card.iniziativa { border-left-color: var(--accent); background: #f3faf6; }
-    .event-card.attivita { border-left-color: #d97706; background: #fffbeb; }
-    .event-header { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: .7rem; padding: .8rem .95rem; border: none; background: transparent; text-align: left; cursor: pointer; }
-    .event-head-main { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
-    .event-info { min-width: 0; flex: 1 1 180px; }
-    .event-badge, .recurrence-badge { display: inline-flex; align-items: center; padding: .2rem .55rem; border-radius: 999px; font-size: .62rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
-    .event-badge.istituzionale { color: #075985; background: #e0f2fe; }
-    .event-badge.iniziativa { color: #065f46; background: #d1fae5; }
-    .event-badge.attivita { color: #92400e; background: #fef3c7; }
-    .recurrence-badge { color: #5b21b6; background: #ede9fe; text-transform: none; }
-    .event-title { display: block; margin: 0 0 .12rem; color: var(--primary); font-size: .9rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
-    .event-date { color: var(--muted); font-size: .72rem; line-height: 1.5; }
-    .chevron { flex: 0 0 18px; width: 18px; height: 18px; color: var(--muted); transition: transform .2s; }
-    .event-header[aria-expanded="true"] .chevron { transform: rotate(180deg); }
-    .event-body { display: none; padding: .9rem 1rem 1rem; border-top: 1px solid rgba(0,0,0,.06); background: #fff; }
-    .event-body.open { display: block; }
-    .event-details { display: flex; flex-wrap: wrap; gap: .4rem 1rem; color: var(--muted); font-size: .74rem; }
-    .event-description { margin: .65rem 0 0; color: var(--text); font-size: .82rem; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
-    .event-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .8rem; }
-    .btn-action { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: .35rem; padding: .4rem .65rem; border: 1px solid var(--border); border-radius: 9px; color: var(--primary); background: #fff; font-size: .68rem; font-weight: 700; text-decoration: none; cursor: pointer; }
-    .btn-action:hover { border-color: var(--muted); background: var(--bg); }
-    .btn-action.primary-action { border-color: var(--primary); color: #fff; background: var(--primary); }
-    .btn-action.primary-action:hover { background: #334155; }
-    .icon { width: 16px; height: 16px; flex: 0 0 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .loading-box, .empty-box, .error-box { padding: 1.6rem 1rem; border: 1px solid var(--border); border-radius: 14px; color: var(--muted); background: #fff; font-size: .83rem; line-height: 1.5; text-align: center; }
-    .spinner { width: 28px; height: 28px; margin: 0 auto .65rem; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+    .controls-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+    .segmented { display: inline-flex; background: var(--bg); border: 1px solid var(--border); padding: 0.25rem; border-radius: 11px; gap: 0.2rem; }
+    .seg-btn { border: none; background: transparent; padding: 0.42rem 0.75rem; border-radius: 8px; font-size: 0.78rem; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.15s; }
+    .seg-btn.active { background: var(--primary); color: #fff; }
+
+    .nav-bar { display: flex; align-items: center; gap: 0.4rem; }
+    .nav-btn { background: var(--bg); border: 1px solid var(--border); color: var(--primary); padding: 0.4rem 0.7rem; border-radius: 9px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .period-label { font-size: 0.92rem; font-weight: 800; color: var(--primary); min-width: 145px; text-align: center; text-transform: capitalize; }
+
+    .filter-strip { display: flex; gap: 0.45rem; overflow-x: auto; padding-bottom: 0.4rem; margin-bottom: 1rem; -webkit-overflow-scrolling: touch; }
+    .pill-filter { flex: 0 0 auto; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.4rem 0.8rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: 0.15s; }
+    .pill-filter.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Griglie Calendario Grandi */
+    .year-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+    .year-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem; cursor: pointer; transition: 0.15s; }
+    .year-card:hover { border-color: var(--accent); background: #fff; }
+    .year-card.current { border-color: var(--accent); background: var(--accent-soft); }
+    .year-card h4 { margin: 0 0 0.35rem; font-size: 0.9rem; font-weight: 800; color: var(--primary); }
+    .year-card span { font-size: 0.75rem; font-weight: 700; color: var(--accent); }
+
+    .weekdays-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.4rem; text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 0.4rem; }
+    .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.4rem; }
+    .day-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; min-height: 82px; padding: 0.45rem; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: 0.15s; }
+    .day-box:hover { border-color: var(--accent); background: #fff; }
+    .day-box.muted { opacity: 0.4; background: transparent; }
+    .day-box.today { border-color: var(--accent); background: var(--accent-soft); }
+    .day-num { font-size: 0.82rem; font-weight: 800; color: var(--primary); }
+    .mini-tags { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+    .mini-tag { font-size: 0.65rem; font-weight: 700; padding: 0.14rem 0.38rem; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-tag.istituzionale { background: #e0f2fe; color: #0369a1; }
+    .mini-tag.iniziativa { background: #f3e8ff; color: #6b21a8; }
+    .mini-tag.attivita { background: #ffe4e6; color: #be123c; }
+
+    .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.45rem; }
+    .week-col { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.55rem; min-height: 155px; cursor: pointer; transition: 0.15s; }
+    .week-col:hover { border-color: var(--accent); background: #fff; }
+    .week-col.today { border-color: var(--accent); background: var(--accent-soft); }
+    .week-col-head { font-size: 0.74rem; font-weight: 800; color: var(--primary); padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); margin-bottom: 0.5rem; text-align: center; }
+
+    /* Card Espandibili Pastello nella colonna di destra */
+    .accordion-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .ev-card { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: all 0.2s ease; }
+    .ev-card.istituzionale { background: #f0f9ff; border-color: #bae6fd; }
+    .ev-card.iniziativa { background: #faf5ff; border-color: #e9d5ff; }
+    .ev-card.attivita { background: #fff1f2; border-color: #fecdd3; }
+    .ev-card.past { opacity: 0.75; }
+
+    .ev-header { width: 100%; padding: 0.95rem 1.05rem; display: flex; justify-content: space-between; align-items: center; background: transparent; border: none; cursor: pointer; text-align: left; gap: 0.75rem; }
+    .ev-badge { font-size: 0.68rem; font-weight: 700; padding: 0.2rem 0.58rem; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .istituzionale .ev-badge { background: #e0f2fe; color: #0369a1; }
+    .iniziativa .ev-badge { background: #f3e8ff; color: #6b21a8; }
+    .attivita .ev-badge { background: #ffe4e6; color: #be123c; }
+
+    .rec-badge { font-size: 0.66rem; font-weight: 700; padding: 0.18rem 0.52rem; border-radius: 999px; background: #e2e8f0; color: #334155; }
+    .ev-title { margin: 0 0 0.15rem; font-size: 0.92rem; font-weight: 700; color: var(--primary); }
+    .ev-meta { font-size: 0.74rem; color: var(--muted); }
+    .ev-body { padding: 1.1rem; border-top: 1px solid rgba(0,0,0,0.06); background: #ffffff; display: none; }
+    .ev-body.open { display: block; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
+    .btn-receipt { display: inline-flex; align-items: center; gap: 0.35rem; background: #fff; border: 1px solid var(--border); color: var(--primary); padding: 0.45rem 0.8rem; border-radius: 10px; font-size: 0.78rem; font-weight: 700; text-decoration: none; cursor: pointer; transition: 0.15s; }
+    .btn-receipt:hover { background: var(--bg); border-color: var(--muted); }
+    .btn-receipt.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-receipt.primary:hover { opacity: 0.92; }
+
+    .loading-box { text-align: center; padding: 3rem 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+    .spinner { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 0.75rem; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .error-box { border-color: #f87171; color: #991b1b; background: #fee2e2; }
-    .retry { margin-top: .6rem; padding: .4rem .7rem; border: 1px solid #fecaca; border-radius: 9px; color: #991b1b; background: #fff; font-weight: 700; cursor: pointer; }
-    .footer-note { margin: .8rem 0 0; color: var(--muted); font-size: .65rem; text-align: center; }
+    .error-box { background: #fee2e2; border: 1px solid #f87171; color: #991b1b; padding: 1rem; border-radius: 12px; font-size: 0.85rem; }
 
-    @media (min-width: 700px) {
-      .wrap { padding-top: 1.2rem; }
-      .calendar-head { grid-template-columns: auto 1fr auto; }
-      .period-row { grid-column: 3; grid-row: 1; margin: 0; }
-      .view-controls { grid-column: 2; grid-row: 1; justify-content: center; }
-      .calendar-title { grid-column: 1; grid-row: 1; }
-      .day-cell { min-height: 105px; padding: .5rem; }
-      .event-pill { font-size: .64rem; }
-      .week-day { min-height: 132px; padding: .55rem; }
-      .week-pill { font-size: .59rem; }
-      .section-box { padding: 1.15rem; }
+    @media (max-width: 1024px) {
+      .board-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 540px) {
-      .topbar { padding: .6rem .7rem; }
-      .brand { gap: .45rem; font-size: .86rem; }
-      .logo { width: 32px; height: 32px; flex-basis: 32px; }
-      .status-pill { padding: .3rem .5rem; font-size: .61rem; }
-      .wrap { padding: .7rem .6rem 1.5rem; }
-      .section-box { padding: .75rem; }
-      .calendar-head { grid-template-columns: 1fr; gap: .5rem; }
-      .calendar-title { display: none; }
-      .view-controls { order: 1; }
-      .period-row { order: 2; margin: 0; }
-      .day-cell { min-height: 67px; padding: .28rem .2rem; border-radius: 8px; }
-      .day-number { font-size: .7rem; }
-      .event-pill { padding: .1rem .18rem; font-size: .52rem; }
-      .event-pills .event-pill:nth-child(n+3) { display: none; }
-      .more-events { font-size: .48rem; }
-      .year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .week-grid { gap: .15rem; }
-      .week-day { min-height: 88px; padding: .34rem .15rem; }
-      .week-day-label { font-size: .5rem; }
-      .week-day-number { font-size: .78rem; }
-      .week-pill { padding: .13rem .14rem; font-size: .48rem; }
-      .agenda-toolbar { flex-direction: column; align-items: stretch; }
-      .status-row { align-self: flex-start; }
-      .next-card { padding: .55rem .65rem; }
-      .next-title { font-size: .77rem; }
-      .next-meta { display: flex; margin: .2rem 0 0; font-size: .63rem; }
-      .event-header { padding: .7rem .72rem; }
-      .event-body { padding: .75rem; }
-      .event-head-main { gap: .3rem; }
-      .event-info { flex-basis: 100%; }
-      .event-title { font-size: .83rem; }
-      .event-badge, .recurrence-badge { font-size: .56rem; }
-      .timeline-item { grid-template-columns: 56px 1fr; gap: .45rem; }
+    @media (max-width: 768px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .year-grid { grid-template-columns: repeat(2, 1fr); }
+      .week-grid { grid-template-columns: 1fr; }
+      .week-col { min-height: auto; }
+      .day-box { min-height: 62px; padding: 0.3rem; }
     }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
-  <header class="topbar">
+
+  <div class="topbar">
     <div class="brand">
-      <svg class="logo" viewBox="0 0 48 48" role="img" aria-label="Stemma del Liceo Golgi">
-        <path d="M24 2.5 42 9v13.3c0 11.1-7.5 18.8-18 23.2C13.5 41.1 6 33.4 6 22.3V9l18-6.5Z" fill="#0f172a"/>
-        <path d="M24 6.5 38 11.4v10.9c0 8.5-5.5 14.8-14 18.7-8.5-3.9-14-10.2-14-18.7V11.4l14-4.9Z" fill="none" stroke="#34d399" stroke-width="1.5"/>
-        <path d="M31.5 17.5c-1.6-1.5-3.8-2.3-6.6-2.3-6.1 0-10.2 3.8-10.2 9.1s4.1 9.1 10.1 9.1c2.6 0 5-.7 6.8-2v-7.1h-7.1v3h3.5v2.2c-.9.6-2 .9-3.2.9-3.7 0-6.1-2.5-6.1-6.1s2.4-6.1 6.1-6.1c1.9 0 3.5.6 4.8 1.8l1.9-2.5Z" fill="#fff"/>
-      </svg>
-      <span>Calendario Golgi<small>Liceo · Attività e appuntamenti</small></span>
+      <!-- INCOLLA QUI IL TAG <img class="logo" ...> DEL LOGO -->
+      Calendario & Attività · Golgi
     </div>
-    <div id="connection" class="status-pill" data-state="loading" role="status" aria-live="polite">Caricamento</div>
-  </header>
+    <div class="status-pill" id="sync-pill">Sincronizzazione...</div>
+  </div>
 
-  <main class="wrap">
-    <section class="next-card" aria-label="Prossimo appuntamento">
-      <span class="next-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h7"/></svg></span>
-      <div class="next-content"><p class="next-label">Prossimo appuntamento</p><div id="next-event"><p class="next-empty">Caricamento…</p></div></div>
-    </section>
+  <div class="wrap">
+    <div id="pwa-banner" class="pwa-banner">
+      <div class="pwa-info">
+        <strong>Salva il Calendario sulla Home</strong>
+        <span id="pwa-desc">Aggiungi questa pagina alla schermata Home per consultarla con un tap.</span>
+      </div>
+      <div class="pwa-actions">
+        <button type="button" id="pwa-install-btn" class="btn-install">Come fare</button>
+        <button type="button" onclick="dismissPwaBanner()" class="btn-close-pwa" aria-label="Chiudi">✕</button>
+      </div>
+    </div>
 
-    <section class="section-box" aria-label="Calendario">
-      <div class="calendar-head">
-        <h2 class="calendar-title">Calendario</h2>
-        <div id="view-controls" class="view-controls" role="group" aria-label="Vista calendario"></div>
-        <div class="period-row">
-          <div class="period-nav"><button id="previous" class="nav-btn" type="button" aria-label="Periodo precedente">‹</button><button id="today" class="today-btn" type="button">Oggi</button><button id="following" class="nav-btn" type="button" aria-label="Periodo successivo">›</button></div>
-          <h3 id="period-title" class="period-title"></h3>
+    <div id="loading" class="loading-box">
+      <div class="spinner"></div>
+      <p style="margin:0; font-size:0.85rem; color:var(--muted);">Caricamento calendario e attività in corso...</p>
+    </div>
+
+    <div id="error-box" class="error-box" style="display:none;"></div>
+
+    <main id="app-content" style="display:none;">
+      <div class="kpi-grid">
+        <div class="kpi-card sky">
+          <span>Prossimo Appuntamento</span>
+          <strong id="kpi-next">—</strong>
+        </div>
+        <div class="kpi-card lavender">
+          <span>Attività in Programma</span>
+          <strong id="kpi-upcoming">0 eventi</strong>
+        </div>
+        <div class="kpi-card rose">
+          <span>Archivio / Conclusi</span>
+          <strong id="kpi-past">0 eventi</strong>
         </div>
       </div>
-      <div id="calendar-view"></div>
-    </section>
 
-    <section aria-labelledby="agenda-title">
-      <div class="agenda-head"><h2 id="agenda-title">Agenda</h2><span id="result-count" class="agenda-count"></span></div>
-      <div class="agenda-toolbar">
-        <div id="category-filters" class="filter-row" role="group" aria-label="Filtra per categoria"></div>
-        <div id="status-tabs" class="status-row" role="group" aria-label="Filtra per stato">
-          <button class="status-btn active" type="button" data-status="upcoming" aria-pressed="true">In arrivo</button>
-          <button class="status-btn" type="button" data-status="past" aria-pressed="false">Passati</button>
+      <div class="board-grid">
+        <!-- Colonna Sinistra: Calendario GRANDE -->
+        <div class="section-box">
+          <div class="controls-row">
+            <div class="segmented" role="tablist">
+              <button type="button" class="seg-btn" data-view="day" onclick="setView('day')">Giorno</button>
+              <button type="button" class="seg-btn" data-view="week" onclick="setView('week')">Settimana</button>
+              <button type="button" class="seg-btn active" data-view="month" onclick="setView('month')">Mese</button>
+              <button type="button" class="seg-btn" data-view="year" onclick="setView('year')">Anno</button>
+            </div>
+
+            <div class="nav-bar">
+              <button type="button" class="nav-btn" onclick="navigatePeriod(-1)" aria-label="Precedente">‹</button>
+              <div class="period-label" id="period-label">—</div>
+              <button type="button" class="nav-btn" onclick="navigatePeriod(1)" aria-label="Successivo">›</button>
+              <button type="button" class="nav-btn" onclick="goToday()">Oggi</button>
+            </div>
+          </div>
+
+          <div class="filter-strip" id="cat-filters">
+            <button type="button" class="pill-filter active" onclick="setCatFilter('Tutte', this)">Tutte le categorie</button>
+            <button type="button" class="pill-filter" onclick="setCatFilter('Istituzionale', this)">Istituzionale</button>
+            <button type="button" class="pill-filter" onclick="setCatFilter('Iniziativa', this)">Iniziativa</button>
+            <button type="button" class="pill-filter" onclick="setCatFilter('Attività', this)">Cosa si farà / Corsi</button>
+          </div>
+
+          <div id="calendar-visual"></div>
+        </div>
+
+        <!-- Colonna Destra: Card Espandibili Affiancate -->
+        <div class="section-box">
+          <div class="section-head">
+            <h2 id="list-heading">Dettaglio Attività</h2>
+            <div class="segmented">
+              <button type="button" class="seg-btn active" id="tab-upcoming" onclick="setTimeScope('upcoming')">In arrivo</button>
+              <button type="button" class="seg-btn" id="tab-past" onclick="setTimeScope('past')">Passati</button>
+              <button type="button" class="seg-btn" id="tab-all" onclick="setTimeScope('all')">Tutti</button>
+            </div>
+          </div>
+
+          <div id="accordion-container" class="accordion-list"></div>
         </div>
       </div>
-      <div id="event-list" class="event-list"><div class="loading-box"><div class="spinner"></div>Caricamento eventi…</div></div>
-    </section>
-    <p class="footer-note">Gli appuntamenti senza orario vengono esportati come eventi di un'intera giornata.</p>
-  </main>
-
+    </main>
+  </div>
   <script>
-    // URL pubblico della Web App Apps Script che espone il doGet del foglio Eventi.
-    const SCRIPT_URL = "";
-    const ACADEMIC_START_MONTH = 8; // settembre
-    const VIEW_LABELS = { year: 'Anno', month: 'Mese', week: 'Settimana', day: 'Giorno' };
-    const state = { events: [], category: 'Tutte', status: 'upcoming', view: 'month', focusDate: dateAtNoon(new Date()) };
-    const $ = (selector) => document.querySelector(selector);
-    const dateFormat = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    const monthFormat = new Intl.DateTimeFormat('it-IT', { month: 'long', year: 'numeric' });
-    const shortMonthFormat = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' });
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwQ5SRi27uIjxmJG-w6OHr1sRkVUU2-x1-d83_zVngVVy8rS2SAweBCEKFvss1vMM2Yyg/exec";
 
-    function dateAtNoon(date) { return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12); }
-    function dateKey(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
-    function parseDate(value) {
-      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-      const [year, month, day] = value.split('-').map(Number);
-      const check = new Date(Date.UTC(year, month - 1, day));
-      if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return null;
-      return new Date(year, month - 1, day, 12);
-    }
-    function formatDate(value) { const date = parseDate(value); return date ? dateFormat.format(date) : 'Data non disponibile'; }
-    function addDays(date, count) { const result = dateAtNoon(date); result.setDate(result.getDate() + count); return result; }
-    function mondayOf(date) { return addDays(date, -((date.getDay() + 6) % 7)); }
-    function cleanText(value) { return value === null || value === undefined ? '' : String(value).trim(); }
-    function normalizeEvent(raw, index) {
-      if (!raw || typeof raw !== 'object') return null;
-      const data = cleanText(raw.data);
-      if (!parseDate(data)) return null;
-      return {
-        id: cleanText(raw.id) || `evento-${index}-${data}`,
-        data,
-        orario: cleanText(raw.orario),
-        titolo: cleanText(raw.titolo) || 'Evento senza titolo',
-        categoria: cleanText(raw.categoria) || 'Iniziativa',
-        luogo: cleanText(raw.luogo),
-        descrizione: cleanText(raw.descrizione),
-        link: cleanText(raw.link),
-        ricorrenza: cleanText(raw.ricorrenza)
-      };
-    }
-    function academicWindow(today = dateAtNoon(new Date())) {
-      const startYear = today.getFullYear() - (today.getMonth() < 6 ? 1 : 0);
-      return { start: new Date(startYear, ACADEMIC_START_MONTH, 1, 12), end: new Date(startYear + 1, 5, 30, 12) };
-    }
-    function recurrenceEnd(rule, defaultEnd) {
-      const text = String(rule || '');
-      let match = text.match(/(\d{4})-(\d{2})-(\d{2})/);
-      if (match) {
-        const parsed = parseDate(`${match[1]}-${match[2]}-${match[3]}`);
-        if (parsed && parsed < defaultEnd) return parsed;
-      }
-      match = text.match(/(?:fino\s+al\s+)?(\d{1,2})[/.](\d{1,2})[/.](\d{4})/i);
-      if (match) {
-        const day = String(match[1]).padStart(2, '0'), month = String(match[2]).padStart(2, '0');
-        const parsed = parseDate(`${match[3]}-${month}-${day}`);
-        if (parsed && parsed < defaultEnd) return parsed;
-      }
-      return defaultEnd;
-    }
-    // Le ricorrenze vengono espanse una volta sola per un massimo di circa 44 settimane.
-    function expandWeeklyEvents(sourceEvents) {
-      const { start, end } = academicWindow();
-      const expanded = [];
-      sourceEvents.forEach((event) => {
-        if (!/^SETTIMANALE\b/i.test(event.ricorrenza)) {
-          expanded.push({ ...event, sourceId: event.id, occurrenceDate: event.data });
-          return;
-        }
-        const base = parseDate(event.data);
-        if (!base) return;
-        const lastDate = recurrenceEnd(event.ricorrenza, end);
-        const firstDate = base > start ? base : start;
-        if (firstDate > lastDate) return;
-        const daysAfterBase = Math.max(0, Math.ceil((firstDate - base) / 86400000));
-        const offset = daysAfterBase + ((7 - (daysAfterBase % 7)) % 7);
-        for (let date = addDays(base, offset); date <= lastDate; date = addDays(date, 7)) {
-          const key = dateKey(date);
-          expanded.push({ ...event, data: key, sourceId: event.id, occurrenceDate: key, isOccurrence: true });
-        }
-      });
-      const unique = new Map();
-      expanded.forEach((event) => unique.set(`${event.sourceId}|${event.occurrenceDate}`, event));
-      return [...unique.values()].sort(compareEvents);
-    }
-    function parseTime(value) {
-      const match = cleanText(value).match(/^\s*(\d{1,2}):(\d{2})(?:\s*[-–—]\s*(\d{1,2}):(\d{2}))?\s*$/);
-      if (!match) return null;
-      const startHour = Number(match[1]), startMinute = Number(match[2]);
-      const endHour = match[3] === undefined ? null : Number(match[3]);
-      const endMinute = match[4] === undefined ? null : Number(match[4]);
-      const valid = (hour, minute) => hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
-      if (!valid(startHour, startMinute) || (endHour !== null && !valid(endHour, endMinute))) return null;
-      const start = startHour * 60 + startMinute;
-      let end = endHour === null ? start + 60 : endHour * 60 + endMinute;
-      if (endHour !== null && end <= start) end += 1440;
-      return { start, end };
-    }
-    function isPast(event, now = new Date()) {
-      const today = dateKey(now);
-      if (event.data < today) return true;
-      if (event.data > today) return false;
-      const time = parseTime(event.orario);
-      if (!time || time.end >= 1440) return false;
-      return now.getHours() * 60 + now.getMinutes() >= time.end;
-    }
-    function compareEvents(a, b) {
-      return a.data.localeCompare(b.data) || (parseTime(a.orario)?.start ?? -1) - (parseTime(b.orario)?.start ?? -1) || a.titolo.localeCompare(b.titolo, 'it');
-    }
-    function categoryType(category) {
-      const normalized = cleanText(category).toLocaleLowerCase('it');
-      if (normalized === 'istituzionale') return 'istituzionale';
-      if (normalized === 'attività' || normalized === 'attivita') return 'attivita';
-      return 'iniziativa';
-    }
-    function filteredEvents() {
-      return state.events.filter((event) => {
-        const categoryMatches = state.category === 'Tutte' || event.categoria.toLocaleLowerCase('it') === state.category.toLocaleLowerCase('it');
-        return categoryMatches && (state.status === 'past' ? isPast(event) : !isPast(event));
-      }).sort(compareEvents);
-    }
-    function makeElement(tag, className = '', value) {
-      const node = document.createElement(tag);
-      if (className) node.className = className;
-      if (value !== undefined) node.textContent = value;
-      return node;
-    }
-    function svgIcon(name) {
-      const markup = {
-        calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
-        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-        pin: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
-        link: '<path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20l1.1-1.1"/>',
-        bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
-        chevron: '<path d="m6 9 6 6 6-6"/>'
-      };
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'icon'); svg.setAttribute('aria-hidden', 'true');
-      const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      group.innerHTML = markup[name] || markup.calendar;
-      svg.append(group);
-      return svg;
-    }
-    function addMeta(container, icon, value) {
-      const item = makeElement('span'); item.append(svgIcon(icon), document.createTextNode(` ${value}`)); container.append(item);
-    }
-    function setConnection(text, status) { const node = $('#connection'); node.textContent = text; node.dataset.state = status; }
+    let RAW_EVENTS = [];
+    let ALL_EVENTS = [];
+    let currentView = "month";
+    let focusDate = new Date();
+    let catFilter = "Tutte";
+    let timeScope = "upcoming";
 
-    function renderCategories() {
-      const root = $('#category-filters'); root.replaceChildren();
-      const categories = ['Tutte', ...new Set(state.events.map((event) => event.categoria))];
-      categories.forEach((category) => {
-        const button = makeElement('button', `filter-btn${state.category === category ? ' active' : ''}`, category);
-        button.type = 'button'; button.setAttribute('aria-pressed', String(state.category === category));
-        button.addEventListener('click', () => { state.category = category; renderAll(); }); root.append(button);
-      });
+    const MESI_IT = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+    const GIORNI_IT = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
+    const GIORNI_SHORT = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+
+    function escapeHtml(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
-    function renderStatus() {
-      document.querySelectorAll('.status-btn').forEach((button) => {
-        const active = button.dataset.status === state.status;
-        button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active));
-      });
+
+    function safeUrl(u) {
+      return /^https?:\/\//i.test(String(u || "").trim()) ? escapeHtml(String(u).trim()) : "";
     }
-    function renderViewControls() {
-      const root = $('#view-controls'); root.replaceChildren();
-      Object.entries(VIEW_LABELS).forEach(([view, label]) => {
-        const button = makeElement('button', `view-btn${state.view === view ? ' active' : ''}`, label);
-        button.type = 'button'; button.setAttribute('aria-pressed', String(state.view === view));
-        button.addEventListener('click', () => { state.view = view; renderAll(); }); root.append(button);
-      });
+
+    function toISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + day;
     }
-    function eventsForView() {
-      const items = filteredEvents(), focus = state.focusDate;
-      if (state.view === 'year') return items.filter((event) => parseDate(event.data).getFullYear() === focus.getFullYear());
-      if (state.view === 'month') return items.filter((event) => { const date = parseDate(event.data); return date.getFullYear() === focus.getFullYear() && date.getMonth() === focus.getMonth(); });
-      if (state.view === 'week') {
-        const start = mondayOf(focus), end = addDays(start, 6);
-        return items.filter((event) => { const date = parseDate(event.data); return date >= start && date <= end; });
-      }
-      return items.filter((event) => event.data === dateKey(focus));
+
+    function parseISO(iso) {
+      const clean = String(iso || "").trim().slice(0, 10);
+      const parts = clean.split("-");
+      if (parts.length !== 3) return null;
+      const y = Number(parts.at(0));
+      const m = Number(parts.at(1));
+      const d = Number(parts.at(2));
+      if (!y || !m || !d) return null;
+      return new Date(y, m - 1, d);
     }
-    function setPeriodTitle() {
-      const focus = state.focusDate; let title = '';
-      if (state.view === 'year') title = String(focus.getFullYear());
-      if (state.view === 'month') title = monthFormat.format(focus);
-      if (state.view === 'week') { const start = mondayOf(focus), end = addDays(start, 6); title = `${shortMonthFormat.format(start)} – ${shortMonthFormat.format(end)} ${end.getFullYear()}`; }
-      if (state.view === 'day') title = dateFormat.format(focus);
-      $('#period-title').textContent = title;
+
+    function formatDateIT(iso) {
+      const d = parseISO(iso);
+      if (!d) return escapeHtml(iso);
+      return GIORNI_IT.at(d.getDay()) + " " + d.getDate() + " " + MESI_IT.at(d.getMonth()) + " " + d.getFullYear();
     }
-    function countByDate(items) { const counts = new Map(); items.forEach((event) => counts.set(event.data, (counts.get(event.data) || 0) + 1)); return counts; }
-    function renderCalendar() {
-      const root = $('#calendar-view'); root.replaceChildren(); setPeriodTitle(); const items = filteredEvents();
-      if (state.view === 'year') renderYear(root, items);
-      else if (state.view === 'month') renderMonth(root, items);
-      else if (state.view === 'week') renderWeek(root, items);
-      else renderDay(root, items);
+
+    function normalizeCategory(cat) {
+      const c = String(cat || "").toLowerCase().trim();
+      if (c.includes("istituz")) return { key: "istituzionale", label: "Istituzionale" };
+      if (c.includes("attivit") || c.includes("corso") || c.includes("cosa")) return { key: "attivita", label: "Attività" };
+      return { key: "iniziativa", label: "Iniziativa" };
     }
-    function renderYear(root, items) {
-      const grid = makeElement('div', 'year-grid'), counts = countByDate(items), year = state.focusDate.getFullYear();
-      for (let month = 0; month < 12; month += 1) {
-        const button = makeElement('button', 'mini-month'); button.type = 'button';
-        const firstDay = new Date(year, month, 1, 12);
-        button.append(makeElement('h3', 'mini-title', new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(firstDay)));
-        const mini = makeElement('div', 'mini-grid'); ['L','M','M','G','V','S','D'].forEach((day) => mini.append(makeElement('span', '', day)));
-        const offset = (firstDay.getDay() + 6) % 7, days = new Date(year, month + 1, 0).getDate();
-        for (let blank = 0; blank < offset; blank += 1) mini.append(makeElement('span', 'mini-day', ''));
-        for (let day = 1; day <= days; day += 1) {
-          const key = dateKey(new Date(year, month, day, 12));
-          mini.append(makeElement('span', `mini-day${counts.has(key) ? ' has-event' : ''}`, String(day)));
+
+    function expandRecurringEvents(rawList) {
+      const out = [];
+      const now = new Date();
+      const schoolEndYear = now.getMonth() >= 7 ? now.getFullYear() + 1 : now.getFullYear();
+      const defaultLimit = new Date(schoolEndYear, 5, 15);
+
+      rawList.forEach(ev => {
+        const baseDate = parseISO(ev.data);
+        if (!baseDate) return;
+
+        const rec = String(ev.ricorrenza || "").toUpperCase().trim();
+        if (rec.startsWith("SETTIMANALE")) {
+          const untilMatch = rec.match(/(\d{4}-\d{2}-\d{2})/);
+          const limitDate = untilMatch ? (parseISO(untilMatch.at(1)) || defaultLimit) : defaultLimit;
+
+          let cursor = new Date(baseDate);
+          let count = 0;
+          while (cursor <= limitDate && count < 52) {
+            out.push({
+              ...ev,
+              data: toISO(cursor),
+              isRecurring: true
+            });
+            cursor.setDate(cursor.getDate() + 7);
+            count++;
+          }
+        } else {
+          out.push({ ...ev, isRecurring: false });
         }
-        button.append(mini); button.setAttribute('aria-label', `Apri ${monthFormat.format(firstDay)}`);
-        button.addEventListener('click', () => { state.focusDate = firstDay; state.view = 'month'; renderAll(); }); grid.append(button);
-      }
-      root.append(grid);
+      });
+
+      return out.sort((a, b) => a.data.localeCompare(b.data) || String(a.orario).localeCompare(String(b.orario)));
     }
-    function renderMonth(root, items) {
-      const grid = makeElement('div', 'calendar-grid'), counts = countByDate(items), focus = state.focusDate;
-      ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].forEach((label) => grid.append(makeElement('div', 'weekday', label)));
-      const year = focus.getFullYear(), month = focus.getMonth(), offset = (new Date(year, month, 1).getDay() + 6) % 7;
-      const cellCount = Math.ceil((offset + new Date(year, month + 1, 0).getDate()) / 7) * 7;
-      for (let index = 0; index < cellCount; index += 1) {
-        const date = new Date(year, month, 1 - offset + index, 12), key = dateKey(date);
-        const dayEvents = items.filter((event) => event.data === key);
-        const cell = makeElement('button', `day-cell${date.getMonth() !== month ? ' outside' : ''}${key === dateKey(new Date()) ? ' today' : ''}`);
-        cell.type = 'button'; cell.setAttribute('aria-label', `${dateFormat.format(date)}${counts.has(key) ? `, ${counts.get(key)} eventi` : ''}`);
-        cell.append(makeElement('span', 'day-number', String(date.getDate())));
-        const pills = makeElement('span', 'event-pills');
-        dayEvents.slice(0, 2).forEach((event) => { const pill = makeElement('span', `event-pill ${categoryType(event.categoria)}`, event.titolo); pill.title = event.titolo; pills.append(pill); });
-        if (dayEvents.length > 2) pills.append(makeElement('span', 'more-events', `+${dayEvents.length - 2} altri`));
-        cell.append(pills);
-        cell.addEventListener('click', () => { state.focusDate = date; state.view = 'week'; renderAll(); }); grid.append(cell);
-      }
-      root.append(grid);
-    }
-    function renderWeek(root, items) {
-      const grid = makeElement('div', 'week-grid'), start = mondayOf(state.focusDate);
-      for (let index = 0; index < 7; index += 1) {
-        const date = addDays(start, index), key = dateKey(date), dayEvents = items.filter((event) => event.data === key);
-        const button = makeElement('button', `week-day${key === dateKey(new Date()) ? ' today' : ''}`); button.type = 'button'; button.setAttribute('aria-label', `Apri ${dateFormat.format(date)}`);
-        button.append(makeElement('span', 'week-day-label', new Intl.DateTimeFormat('it-IT', { weekday: 'short' }).format(date)), makeElement('span', 'week-day-number', String(date.getDate())));
-        const pills = makeElement('span', 'week-pills');
-        dayEvents.slice(0, 3).forEach((event) => {
-          const startTime = event.orario ? `${event.orario.split(/[–—-]/)[0].trim()} ` : '';
-          pills.append(makeElement('span', `week-pill ${categoryType(event.categoria)}`, `${startTime}${event.titolo}`));
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initHomeBanner();
+
+      fetch(WEB_APP_URL, { redirect: "follow" })
+        .then(res => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.text();
+        })
+        .then(text => {
+          let json;
+          try { json = JSON.parse(text); }
+          catch (e) { throw new Error("Risposta non valida: verifica che il deployment abbia accesso 'Chiunque'."); }
+          if (json.status !== "success") throw new Error(json.message || "Errore dal foglio Google.");
+
+          RAW_EVENTS = json.events || [];
+          ALL_EVENTS = expandRecurringEvents(RAW_EVENTS);
+
+          document.getElementById("loading").style.display = "none";
+          document.getElementById("app-content").style.display = "block";
+          document.getElementById("sync-pill").textContent = "Sincronizzato · Live";
+          renderAll();
+        })
+        .catch(err => {
+          document.getElementById("loading").style.display = "none";
+          const eb = document.getElementById("error-box");
+          eb.style.display = "block";
+          eb.textContent = "Impossibile caricare il calendario: " + err.message;
+          document.getElementById("sync-pill").textContent = "Errore connessione";
         });
-        if (dayEvents.length > 3) pills.append(makeElement('span', 'more-events', `+${dayEvents.length - 3}`));
-        button.append(pills); button.addEventListener('click', () => { state.focusDate = date; state.view = 'day'; renderAll(); }); grid.append(button);
-      }
-      root.append(grid);
-    }
-    function renderDay(root, items) {
-      const dayEvents = items.filter((event) => event.data === dateKey(state.focusDate)).sort(compareEvents);
-      if (!dayEvents.length) { root.append(makeElement('div', 'empty-box', 'Nessun evento per questa giornata.')); return; }
-      const timeline = makeElement('div', 'day-timeline');
-      dayEvents.forEach((event) => {
-        const row = makeElement('div', 'timeline-item');
-        row.append(makeElement('div', 'timeline-time', event.orario || 'Tutto il giorno'));
-        const card = makeElement('div', `timeline-card ${categoryType(event.categoria)}`);
-        card.append(makeElement('h3', 'timeline-title', event.titolo));
-        const meta = [event.luogo, event.categoria].filter(Boolean).join(' · ');
-        if (meta) card.append(makeElement('div', 'timeline-meta', meta));
-        row.append(card); timeline.append(row);
+    });
+    function getFilteredEvents() {
+      return ALL_EVENTS.filter(ev => {
+        if (catFilter === "Tutte") return true;
+        return normalizeCategory(ev.categoria).label === catFilter;
       });
-      root.append(timeline);
     }
-    function renderEventCard(event, index) {
-      const type = categoryType(event.categoria), card = makeElement('article', `event-card ${type}`);
-      const header = makeElement('button', 'event-header'); header.type = 'button'; header.setAttribute('aria-expanded', 'false');
-      const main = makeElement('span', 'event-head-main'); main.append(makeElement('span', `event-badge ${type}`, event.categoria));
-      if (/^SETTIMANALE\b/i.test(event.ricorrenza)) main.append(makeElement('span', 'recurrence-badge', 'Settimanale'));
-      const info = makeElement('span', 'event-info');
-      const displayDate = `${formatDate(event.data)} · ${event.orario || 'Orario da definire'}${event.luogo ? ` · ${event.luogo}` : ''}`;
-      info.append(makeElement('span', 'event-title', event.titolo), makeElement('span', 'event-date', displayDate)); main.append(info);
-      const chevron = svgIcon('chevron'); chevron.classList.add('chevron'); header.append(main, chevron);
-      const body = makeElement('div', 'event-body'); body.id = `event-body-${index}`; header.setAttribute('aria-controls', body.id);
-      const details = makeElement('div', 'event-details');
-      addMeta(details, 'calendar', formatDate(event.data)); addMeta(details, 'clock', event.orario || 'Orario da definire');
-      if (event.luogo) addMeta(details, 'pin', event.luogo);
-      if (/^SETTIMANALE\b/i.test(event.ricorrenza)) details.append(makeElement('span', '', 'Ricorrenza settimanale'));
-      body.append(details);
-      if (event.descrizione) body.append(makeElement('p', 'event-description', event.descrizione));
-      const actions = makeElement('div', 'event-actions'), safeLink = validHttpUrl(event.link);
-      if (safeLink) {
-        const link = makeElement('a', 'btn-action primary-action'); link.href = safeLink; link.target = '_blank'; link.rel = 'noopener noreferrer';
-        link.append(svgIcon('link'), document.createTextNode('Apri link')); actions.append(link);
+
+    function renderAll() {
+      updateKPIs();
+      renderCalendarView();
+      renderEventCards();
+    }
+
+    function updateKPIs() {
+      const todayISO = toISO(new Date());
+      const upcoming = ALL_EVENTS.filter(e => e.data >= todayISO);
+      const past = ALL_EVENTS.filter(e => e.data < todayISO);
+
+      document.getElementById("kpi-next").textContent = upcoming.length ? upcoming.at(0).titolo : "Nessuno in programma";
+      document.getElementById("kpi-upcoming").textContent = upcoming.length + (upcoming.length === 1 ? " evento" : " eventi");
+      document.getElementById("kpi-past").textContent = past.length + (past.length === 1 ? " evento" : " eventi");
+    }
+
+    function setView(view, targetISO) {
+      currentView = view;
+      if (targetISO) {
+        const parsed = parseISO(targetISO);
+        if (parsed) focusDate = parsed;
       }
-      const save = makeElement('button', 'btn-action'); save.type = 'button'; save.append(svgIcon('bell'), document.createTextNode('Salva .ics'));
-      save.addEventListener('click', () => downloadIcs(event)); actions.append(save);
-      body.append(actions);
-      header.addEventListener('click', () => { const open = header.getAttribute('aria-expanded') !== 'true'; header.setAttribute('aria-expanded', String(open)); body.classList.toggle('open', open); });
-      card.append(header, body); return card;
+      document.querySelectorAll(".controls-row .seg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === view);
+      });
+      renderCalendarView();
+      renderEventCards();
     }
-    function validHttpUrl(value) {
-      try { const url = new URL(value); return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : ''; }
-      catch (_) { return ''; }
+
+    function setCatFilter(cat, btn) {
+      catFilter = cat;
+      document.querySelectorAll("#cat-filters .pill-filter").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderCalendarView();
+      renderEventCards();
     }
-    function renderAgenda() {
-      const root = $('#event-list'); root.replaceChildren(); const items = eventsForView();
-      $('#result-count').textContent = `${items.length} ${items.length === 1 ? 'evento' : 'eventi'} · ${state.status === 'past' ? 'Archivio' : 'In arrivo'}`;
-      if (!items.length) {
-        root.append(makeElement('div', 'empty-box', state.status === 'past' ? 'Nessun evento passato in questa vista.' : 'Nessun evento in arrivo in questa vista.'));
+
+    function setTimeScope(scope) {
+      timeScope = scope;
+      document.getElementById("tab-upcoming").classList.toggle("active", scope === "upcoming");
+      document.getElementById("tab-past").classList.toggle("active", scope === "past");
+      document.getElementById("tab-all").classList.toggle("active", scope === "all");
+      renderEventCards();
+    }
+
+    function navigatePeriod(delta) {
+      if (currentView === "day") focusDate.setDate(focusDate.getDate() + delta);
+      else if (currentView === "week") focusDate.setDate(focusDate.getDate() + delta * 7);
+      else if (currentView === "month") focusDate = new Date(focusDate.getFullYear(), focusDate.getMonth() + delta, 1);
+      else if (currentView === "year") focusDate = new Date(focusDate.getFullYear() + delta, focusDate.getMonth(), 1);
+      renderCalendarView();
+      renderEventCards();
+    }
+
+    function goToday() {
+      focusDate = new Date();
+      renderCalendarView();
+      renderEventCards();
+    }
+
+    function getMonday(d) {
+      const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const diff = (copy.getDay() + 6) % 7;
+      copy.setDate(copy.getDate() - diff);
+      return copy;
+    }
+
+    function renderCalendarView() {
+      const container = document.getElementById("calendar-visual");
+      const label = document.getElementById("period-label");
+      const events = getFilteredEvents();
+      const todayISO = toISO(new Date());
+
+      if (currentView === "year") {
+        const y = focusDate.getFullYear();
+        label.textContent = "Anno " + y;
+        let html = `<div class="year-grid">`;
+        for (let m = 0; m < 12; m++) {
+          const prefix = y + "-" + String(m + 1).padStart(2, "0");
+          const count = events.filter(e => e.data.startsWith(prefix)).length;
+          const isCurr = y === new Date().getFullYear() && m === new Date().getMonth();
+          html += `
+            <div class="year-card ${isCurr ? "current" : ""}" onclick="setView('month', '${prefix}-01')">
+              <h4>${MESI_IT.at(m)}</h4>
+              <span>${count} attività</span>
+            </div>
+          `;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
         return;
       }
-      items.forEach((event, index) => root.append(renderEventCard(event, index)));
-    }
-    function renderNext() {
-      const root = $('#next-event'); root.replaceChildren();
-      const next = state.events.filter((event) => !isPast(event) && (state.category === 'Tutte' || event.categoria.toLocaleLowerCase('it') === state.category.toLocaleLowerCase('it'))).sort(compareEvents)[0];
-      if (!next) { root.append(makeElement('p', 'next-empty', 'Nessun appuntamento in arrivo.')); return; }
-      root.append(makeElement('h2', 'next-title', next.titolo));
-      const meta = makeElement('div', 'next-meta'); addMeta(meta, 'calendar', formatDate(next.data)); addMeta(meta, 'clock', next.orario || 'Orario da definire');
-      if (next.luogo) addMeta(meta, 'pin', next.luogo);
-      root.append(meta);
-    }
-    function renderAll() { renderCategories(); renderStatus(); renderViewControls(); renderCalendar(); renderAgenda(); renderNext(); }
 
-    function movePeriod(amount) {
-      const date = state.focusDate;
-      if (state.view === 'year') state.focusDate = new Date(date.getFullYear() + amount, date.getMonth(), 1, 12);
-      else if (state.view === 'month') state.focusDate = new Date(date.getFullYear(), date.getMonth() + amount, 1, 12);
-      else if (state.view === 'week') state.focusDate = addDays(date, amount * 7);
-      else state.focusDate = addDays(date, amount);
-      renderAll();
-    }
-    function icsEscape(value) { return String(value || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,'); }
-    function foldIcsLine(line) {
-      const chunks = []; let chunk = '', bytes = 0;
-      for (const character of line) {
-        const size = new TextEncoder().encode(character).length;
-        if (bytes + size > 75) { chunks.push(chunk); chunk = ` ${character}`; bytes = size + 1; }
-        else { chunk += character; bytes += size; }
+      if (currentView === "month") {
+        const y = focusDate.getFullYear();
+        const m = focusDate.getMonth();
+        label.textContent = MESI_IT.at(m) + " " + y;
+
+        const firstDay = new Date(y, m, 1);
+        const offset = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const prevDays = new Date(y, m, 0).getDate();
+
+        let html = `<div class="weekdays-row">${GIORNI_SHORT.map(g => `<div>${g}</div>`).join("")}</div><div class="month-grid">`;
+
+        for (let i = offset - 1; i >= 0; i--) {
+          html += `<div class="day-box muted"><span class="day-num">${prevDays - i}</span></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+          const dayEvs = events.filter(e => e.data === iso);
+          const tags = dayEvs.slice(0, 2).map(e => {
+            const cat = normalizeCategory(e.categoria);
+            return `<span class="mini-tag ${cat.key}">${escapeHtml(e.titolo)}</span>`;
+          }).join("");
+          const more = dayEvs.length > 2 ? `<span style="font-size:0.65rem;color:var(--muted);font-weight:700;">+${dayEvs.length - 2} altri</span>` : "";
+
+          html += `
+            <div class="day-box ${iso === todayISO ? "today" : ""}" onclick="setView('day', '${iso}')">
+              <span class="day-num">${d}</span>
+              <div class="mini-tags">${tags}${more}</div>
+            </div>
+          `;
+        }
+
+        const total = offset + daysInMonth;
+        const rest = (7 - (total % 7)) % 7;
+        for (let i = 1; i <= rest; i++) {
+          html += `<div class="day-box muted"><span class="day-num">${i}</span></div>`;
+        }
+
+        html += `</div>`;
+        container.innerHTML = html;
+        return;
       }
-      chunks.push(chunk); return chunks.join('\r\n');
-    }
-    function compactDate(value) { return value.replace(/-/g, ''); }
-    function compactDateTime(value, minutes) {
-      const date = addDays(parseDate(value), Math.floor(minutes / 1440)), minute = minutes % 1440;
-      return `${compactDate(dateKey(date))}T${String(Math.floor(minute / 60)).padStart(2, '0')}${String(minute % 60).padStart(2, '0')}00`;
-    }
-    function downloadIcs(event) {
-      const time = parseTime(event.orario), now = new Date();
-      const stamp = `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, '0')}${String(now.getUTCDate()).padStart(2, '0')}T${String(now.getUTCHours()).padStart(2, '0')}${String(now.getUTCMinutes()).padStart(2, '0')}${String(now.getUTCSeconds()).padStart(2, '0')}Z`;
-      const uidBase = String(event.sourceId || event.id).replace(/[^\w.-]/g, '-');
-      const uid = `${uidBase}-${compactDate(event.occurrenceDate || event.data)}@calendario-liceogolgi`;
-      const description = [event.categoria ? `Categoria: ${event.categoria}` : '', event.ricorrenza ? `Ricorrenza: ${event.ricorrenza}` : '', event.orario && !time ? `Orario indicato: ${event.orario}` : '', event.descrizione].filter(Boolean).join('\n');
-      const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Liceo Golgi//Calendario//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',`UID:${icsEscape(uid)}`,`DTSTAMP:${stamp}`];
-      if (time) lines.push(`DTSTART:${compactDateTime(event.data, time.start)}`, `DTEND:${compactDateTime(event.data, time.end)}`);
-      else { const next = addDays(parseDate(event.data), 1); lines.push(`DTSTART;VALUE=DATE:${compactDate(event.data)}`, `DTEND;VALUE=DATE:${compactDate(dateKey(next))}`); }
-      lines.push(`SUMMARY:${icsEscape(event.titolo)}`);
-      if (event.luogo) lines.push(`LOCATION:${icsEscape(event.luogo)}`);
-      if (description) lines.push(`DESCRIPTION:${icsEscape(description)}`);
-      lines.push('BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY',`DESCRIPTION:${icsEscape(event.titolo)}`,'END:VALARM','END:VEVENT','END:VCALENDAR');
-      const contents = `${lines.map(foldIcsLine).join('\r\n')}\r\n`;
-      const url = URL.createObjectURL(new Blob(['\uFEFF', contents], { type: 'text/calendar;charset=utf-8' }));
-      const anchor = document.createElement('a'); anchor.href = url; anchor.download = `${uidBase}-${compactDate(event.data)}.ics`; anchor.style.display = 'none';
-      document.body.append(anchor); anchor.click(); anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 1200);
-    }
-    function showError(message) {
-      const root = $('#event-list'); root.replaceChildren(); const box = makeElement('div', 'error-box');
-      box.append(makeElement('strong', '', 'Calendario non disponibile'), document.createElement('br'), document.createTextNode(message));
-      const retry = makeElement('button', 'retry', 'Riprova'); retry.type = 'button'; retry.addEventListener('click', loadEvents);
-      box.append(document.createElement('br'), retry); root.append(box);
-    }
-    async function loadEvents() {
-      if (!SCRIPT_URL.trim()) {
-        setConnection('URL da configurare', 'error'); showError('Inserisci l’URL della Web App Apps Script nella costante SCRIPT_URL.'); return;
+
+      if (currentView === "week") {
+        const mon = getMonday(focusDate);
+        const sun = new Date(mon);
+        sun.setDate(mon.getDate() + 6);
+        label.textContent = mon.getDate() + " " + MESI_IT.at(mon.getMonth()).slice(0, 3) + " – " + sun.getDate() + " " + MESI_IT.at(sun.getMonth()).slice(0, 3) + " " + sun.getFullYear();
+
+        let html = `<div class="week-grid">`;
+        for (let i = 0; i < 7; i++) {
+          const cur = new Date(mon);
+          cur.setDate(mon.getDate() + i);
+          const iso = toISO(cur);
+          const dayEvs = events.filter(e => e.data === iso);
+          const tags = dayEvs.map(e => {
+            const cat = normalizeCategory(e.categoria);
+            return `<span class="mini-tag ${cat.key}" style="margin-bottom:4px;">${e.orario ? escapeHtml(e.orario) + " · " : ""}${escapeHtml(e.titolo)}</span>`;
+          }).join("");
+
+          html += `
+            <div class="week-col ${iso === todayISO ? "today" : ""}" onclick="setView('day', '${iso}')">
+              <div class="week-col-head">${GIORNI_SHORT.at(i)} ${cur.getDate()}</div>
+              ${tags || `<div style="font-size:0.72rem;color:var(--muted);text-align:center;margin-top:1rem;">Nessun evento</div>`}
+            </div>
+          `;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+        return;
       }
-      setConnection('Aggiornamento…', 'loading');
-      try {
-        const response = await fetch(SCRIPT_URL, { method: 'GET', cache: 'no-store' });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const payload = await response.json();
-        if (!payload || payload.status !== 'success' || !Array.isArray(payload.events)) throw new Error('Formato JSON non valido: attesi status success ed events[].');
-        state.events = expandWeeklyEvents(payload.events.map(normalizeEvent).filter(Boolean));
-        setConnection('Aggiornato', 'online'); renderAll();
-        if (!state.events.length) { $('#event-list').replaceChildren(makeElement('div', 'empty-box', 'Nessun evento pubblicato al momento.')); $('#result-count').textContent = '0 eventi'; }
-      } catch (error) {
-        console.error('Errore caricamento calendario:', error); setConnection('Connessione non riuscita', 'error');
-        showError('Verifica URL e pubblicazione della Web App Apps Script, accesso consentito e formato JSON del doGet.');
+
+      if (currentView === "day") {
+        const iso = toISO(focusDate);
+        label.textContent = GIORNI_IT.at(focusDate.getDay()) + " " + focusDate.getDate() + " " + MESI_IT.at(focusDate.getMonth());
+        const dayEvs = events.filter(e => e.data === iso);
+        container.innerHTML = `
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:0.9rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <span style="font-size:0.85rem; font-weight:700; color:var(--primary);">
+              Stai visualizzando gli impegni del <strong>${formatDateIT(iso)}</strong> (${dayEvs.length})
+            </span>
+            <button type="button" class="nav-btn" onclick="setView('month')">← Torna alla vista Mese</button>
+          </div>
+        `;
       }
+    }
+    function renderEventCards() {
+      const container = document.getElementById("accordion-container");
+      const heading = document.getElementById("list-heading");
+      const todayISO = toISO(new Date());
+      let list = getFilteredEvents();
+
+      if (currentView === "day") {
+        const iso = toISO(focusDate);
+        list = list.filter(e => e.data === iso);
+        heading.textContent = "Attività del " + focusDate.getDate() + " " + MESI_IT.at(focusDate.getMonth());
+      } else {
+        heading.textContent = "Dettaglio Attività";
+        if (timeScope === "upcoming") list = list.filter(e => e.data >= todayISO);
+        else if (timeScope === "past") list = list.filter(e => e.data < todayISO).reverse();
+      }
+
+      if (!list.length) {
+        container.innerHTML = `<div style="text-align:center; padding:2rem; color:var(--muted); font-size:0.85rem;">Nessuna attività trovata per questa selezione.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((ev, index) => {
+        const cat = normalizeCategory(ev.categoria);
+        const isPast = ev.data < todayISO;
+        const isOpen = index === 0;
+        const globalIdx = ALL_EVENTS.indexOf(ev);
+        const linkHref = safeUrl(ev.link);
+
+        return `
+          <div class="ev-card ${cat.key} ${isPast ? "past" : ""}">
+            <button type="button" class="ev-header" onclick="toggleCard('ev-body-${index}', 'ev-icon-${index}')">
+              <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                <span class="ev-badge">${cat.label}</span>
+                ${ev.isRecurring ? `<span class="rec-badge">Settimanale</span>` : ""}
+                <div>
+                  <h3 class="ev-title">${escapeHtml(ev.titolo)}</h3>
+                  <span class="ev-meta">${formatDateIT(ev.data)}${ev.orario ? " · " + escapeHtml(ev.orario) : ""}${ev.luogo ? " · " + escapeHtml(ev.luogo) : ""}</span>
+                </div>
+              </div>
+              <svg id="ev-icon-${index}" style="width:18px; height:18px; color:var(--muted); flex-shrink:0; transform:${isOpen ? "rotate(180deg)" : "rotate(0deg)"}; transition:transform 0.2s;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+
+            <div id="ev-body-${index}" class="ev-body ${isOpen ? "open" : ""}">
+              <p style="margin:0; font-size:0.85rem; color:var(--text); line-height:1.5; white-space:pre-line;">${escapeHtml(ev.descrizione || "Nessun dettaglio aggiuntivo.")}</p>
+              <div class="btn-row">
+                ${linkHref ? `<a href="${linkHref}" target="_blank" rel="noopener" class="btn-receipt primary"><svg style="width:14px;height:14px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg> Apri circolare / Modulo</a>` : ""}
+                <button type="button" class="btn-receipt" onclick="downloadICS(${globalIdx})"><svg style="width:14px;height:14px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg> Salva sul calendario (.ics)</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
-    $('#previous').addEventListener('click', () => movePeriod(-1));
-    $('#following').addEventListener('click', () => movePeriod(1));
-    $('#today').addEventListener('click', () => { state.focusDate = dateAtNoon(new Date()); renderAll(); });
-    document.querySelectorAll('.status-btn').forEach((button) => button.addEventListener('click', () => { state.status = button.dataset.status; renderAll(); }));
-    renderViewControls(); renderCalendar(); loadEvents();
+    function toggleCard(bodyId, iconId) {
+      const b = document.getElementById(bodyId);
+      const i = document.getElementById(iconId);
+      const isOpen = b.classList.toggle("open");
+      i.style.transform = isOpen ? "rotate(180deg)" : "rotate(0deg)";
+    }
+
+    function downloadICS(index) {
+      const ev = ALL_EVENTS.at(index);
+      if (!ev) return;
+
+      const cleanDate = ev.data.replace(/-/g, "");
+      const times = ev.orario ? ev.orario.match(/\b(?\d|2[0-3]):([0-5]\d)\b/g) : null;
+
+      let dtStart, dtEnd;
+      if (times && times.length >= 1) {
+        const startParts = times.at(0).split(":");
+        const sh = startParts.at(0).padStart(2, "0");
+        const sm = startParts.at(1);
+        dtStart = cleanDate + "T" + sh + sm + "00";
+        if (times.length >= 2) {
+          const endParts = times.at(1).split(":");
+          const eh = endParts.at(0).padStart(2, "0");
+          const em = endParts.at(1);
+          dtEnd = cleanDate + "T" + eh + em + "00";
+        } else {
+          const endHour = String((Number(sh) + 1) % 24).padStart(2, "0");
+          dtEnd = cleanDate + "T" + endHour + sm + "00";
+        }
+      } else {
+        dtStart = cleanDate + "T080000";
+        dtEnd = cleanDate + "T090000";
+      }
+
+      const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".").at(0) + "Z";
+
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Liceo Golgi//Calendario Attivita//IT",
+        "BEGIN:VEVENT",
+        "UID:golgi-" + (ev.id || Date.now()) + "-" + cleanDate + "@istitutofaravelli.edu.it",
+        "DTSTAMP:" + stamp,
+        "DTSTART:" + dtStart,
+        "DTEND:" + dtEnd,
+        "SUMMARY:" + ev.titolo,
+        "LOCATION:" + (ev.luogo || "Liceo Golgi"),
+        "DESCRIPTION:" + (ev.descrizione || "").replace(/\n/g, "\\n"),
+        "BEGIN:VALARM",
+        "TRIGGER:-PT60M",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:Promemoria attività Liceo Golgi",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = ev.titolo.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".ics";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function initHomeBanner() {
+      const banner = document.getElementById("pwa-banner");
+      const btn = document.getElementById("pwa-install-btn");
+      const desc = document.getElementById("pwa-desc");
+      const ua = window.navigator.userAgent.toLowerCase();
+      const isIos = /iphone|ipad|ipod/.test(ua);
+      const isAndroid = /android/.test(ua);
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      const isDismissed = localStorage.getItem("golgi_pwa_dismissed") === "1";
+
+      if (!isStandalone && !isDismissed && (isIos || isAndroid)) {
+        desc.textContent = isIos
+          ? "Salva il sito sulla Home per avere sempre a portata di mano orari e attività."
+          : "Aggiungi la pagina alla schermata Home del telefono per aprirla con un tap.";
+        banner.classList.add("show");
+      }
+
+      btn.addEventListener("click", () => {
+        if (isIos) {
+          alert("Su iPhone / iPad (Safari):\n\n1. Tocca l'icona Condividi (quadrato con freccia in su) in basso.\n2. Scorri e tocca 'Aggiungi alla schermata Home'.\n3. Tocca 'Aggiungi' in alto a destra.");
+        } else {
+          alert("Su Android (Chrome):\n\n1. Tocca i tre puntini (⋮) in alto a destra.\n2. Tocca 'Aggiungi a schermata Home'.\n3. Conferma toccando 'Aggiungi'.");
+        }
+      });
+    }
+
+    function dismissPwaBanner() {
+      document.getElementById("pwa-banner").classList.remove("show");
+      localStorage.setItem("golgi_pwa_dismissed", "1");
+    }
   </script>
 </body>
 </html>
