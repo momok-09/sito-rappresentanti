@@ -15,10 +15,10 @@ function doGet(e) {
     }
 
     const events = [];
-    const tz = Session.getScriptTimeZone();
+    const tz = Session.getScriptTimeZone() || "Europe/Rome";
 
     for (let i = 1; i < data.length; i++) {
-      const riga = data.at(i);
+      const riga = data[i];
       const [rawId, rawDate, rawOrario, rawTitolo, rawCat, rawLuogo, rawDesc, rawLink, rawRic] = riga;
 
       const id = rawId ? String(rawId).trim() : String(i);
@@ -33,11 +33,27 @@ function doGet(e) {
       if (!titolo || !rawDate) continue;
 
       let formattedDate = "";
-      if (rawDate instanceof Date && !isNaN(rawDate)) {
+
+      if (rawDate instanceof Date && !isNaN(rawDate.getTime())) {
         formattedDate = Utilities.formatDate(rawDate, tz, "yyyy-MM-dd");
       } else {
-        formattedDate = String(rawDate).trim().slice(0, 10);
+        const dateText = String(rawDate).trim();
+        let match = dateText.match(/^\d{4}-\d{2}-\d{2}$/);
+
+        if (match) {
+          formattedDate = dateText;
+        } else {
+          match = dateText.match(/^({1,2})[/.]({1,2})[/.]({4})$/);
+          if (match) {
+            const day = match[1].padStart(2, "0");
+            const month = match[2].padStart(2, "0");
+            const year = match[3];
+            formattedDate = `${year}-${month}-${day}`;
+          }
+        }
       }
+
+      if (!formattedDate) continue;
 
       events.push({
         id: id,
