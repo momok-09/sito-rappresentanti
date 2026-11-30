@@ -38,12 +38,10 @@ function doGet(e) {
         formattedDate = Utilities.formatDate(rawDate, tz, "yyyy-MM-dd");
       } else {
         const dateText = String(rawDate).trim();
-        let match = dateText.match(/^\d{4}-\d{2}-\d{2}$/);
-
-        if (match) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dateText)) {
           formattedDate = dateText;
         } else {
-          match = dateText.match(/^({1,2})[/.]({1,2})[/.]({4})$/);
+          const match = dateText.match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{4})$/);
           if (match) {
             const day = match[1].padStart(2, "0");
             const month = match[2].padStart(2, "0");
